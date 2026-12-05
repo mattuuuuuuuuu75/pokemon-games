@@ -19,9 +19,10 @@
         html, body {
             margin: 0;
             padding: 0;
-            width: 100vw;
-            height: 100dvh;
-            max-height: 100dvh;
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
             overflow: hidden;
             font-family: 'M PLUS Rounded 1c', sans-serif;
             background-color: #0b1021;
@@ -94,14 +95,24 @@
             animation: holoSweep 3.6s ease-in-out infinite;
         }
 
+        @keyframes cardFlipOpen {
+            0%   { transform: perspective(500px) rotateY(90deg) scale(0.85); filter: brightness(2); }
+            60%  { transform: perspective(500px) rotateY(-10deg) scale(1.08); filter: brightness(1.35); }
+            100% { transform: perspective(500px) rotateY(0deg) scale(1); filter: brightness(1); }
+        }
         @keyframes latestHitPulse {
-            0% { transform: scale(1.07); box-shadow: 0 0 24px #fef08a, inset 0 0 14px #fff; }
-            100% { transform: scale(0.98); box-shadow: 0 0 14px #fbbf24, inset 0 0 8px #fef08a; }
+            0% { transform: scale(1.05); box-shadow: 0 0 24px #fef08a, 0 0 12px #ef4444, inset 0 0 14px #fff; }
+            100% { transform: scale(0.99); box-shadow: 0 0 14px #fbbf24, inset 0 0 8px #fef08a; }
         }
         .cell-latest-hit {
-            animation: latestHitPulse 0.55s cubic-bezier(0.175, 0.885, 0.32, 1.275) infinite alternate;
-            border: 2.5px solid #fef08a !important;
+            animation: cardFlipOpen 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards, latestHitPulse 0.6s 0.5s ease-in-out infinite alternate;
+            border: 3px solid #fef08a !important;
             z-index: 15;
+        }
+        .cell-opened-card {
+            border: 2.5px solid #fde047 !important;
+            box-shadow: 0 0 12px rgba(250, 204, 21, 0.75), inset 0 0 10px rgba(254, 240, 138, 0.35);
+            z-index: 8;
         }
 
         @keyframes bingoLineGlow {
@@ -196,11 +207,11 @@
         </div>
     </header>
 
-    <!-- 2. メインステージ (93.5dvh 固定) -->
-    <main id="mainStage" class="relative z-10 h-[93.5dvh] w-full max-w-[1720px] mx-auto px-1.5 sm:px-3 py-1.5 flex flex-col justify-between gap-1.5 overflow-hidden">
+    <!-- 2. メインステージ (残り高さに完全フィット) -->
+    <main id="mainStage" class="relative z-10 flex-1 min-h-0 w-full max-w-[1720px] mx-auto px-1.5 sm:px-3 py-1.5 flex flex-col justify-between gap-1.5 overflow-hidden">
 
-        <!-- 上段：モンスターボール抽選ステージ (24.5dvh) -->
-        <section class="h-[24.5dvh] min-h-[146px] grid grid-cols-12 gap-2 shrink-0">
+        <!-- 上段：モンスターボール抽選ステージ -->
+        <section class="min-h-[138px] max-h-[210px] grid grid-cols-12 gap-2 shrink-0">
 
             <div class="col-span-12 lg:col-span-8 bg-gradient-to-b from-slate-900/95 via-slate-950/95 to-black border-2 border-yellow-400/90 rounded-2xl p-2 sm:p-2.5 shadow-[0_0_24px_rgba(250,204,21,0.22)] relative overflow-hidden flex flex-col justify-between">
                 <div class="speed-lines absolute inset-0 pointer-events-none"></div>
@@ -254,6 +265,9 @@
                         <p id="currentQuote" class="mt-0.5 text-[10px] sm:text-xs font-bold text-yellow-200 bg-black/70 border-l-4 border-red-500 pl-2 py-0.5 rounded-r line-clamp-1">
                             「ボール抽選ボタンを押すと、実況ボイス＆本物のポケモンのなきごえ＆ロトム図鑑解説が流れるぞ！！」
                         </p>
+                        <div id="drawHitStatusBanner" class="mt-1 text-[10px] sm:text-xs font-black px-2 py-0.5 rounded-lg bg-slate-900/90 border border-slate-700 text-slate-300 truncate">
+                            🎯 抽選で出たポケモンがカードにいると、自動でピカッと黄金に開くぞ！
+                        </div>
                     </div>
 
                     <div class="flex flex-col gap-1.5 shrink-0 w-32 sm:w-44">
@@ -291,8 +305,8 @@
             </div>
         </section>
 
-        <!-- 下段：プレイヤー別 相棒ポケモン・ビンゴカード領域 (67.5dvh 固定) -->
-        <section id="cardsGrid" class="h-[67.5dvh] grid grid-cols-3 gap-1.5 sm:gap-3 items-stretch overflow-hidden shrink-0"></section>
+        <!-- 下段：プレイヤー別 相棒ポケモン・ビンゴカード領域 (残り全高にぴったりフィット) -->
+        <section id="cardsGrid" class="flex-1 min-h-0 grid grid-cols-3 gap-1.5 sm:gap-3 items-stretch overflow-hidden"></section>
     </main>
 
     <!-- モーダル1：🔴 相棒ポケモン・ビンゴカード選択デッキ (全12匹) -->
@@ -1109,15 +1123,21 @@
         }
 
         function syncAndEvaluatePlayer(player) {
+            // drawnSet と drawnHistory の両方を統合して絶対に食い違いが起きないようにする
+            state.drawnHistory.forEach(d => state.drawnSet.add(Number(d)));
             const grid = player.grid;
             let hitLatest = false;
+
             for (let r = 0; r < 5; r++) {
                 for (let c = 0; c < 5; c++) {
                     const cell = grid[r][c];
                     const numId = Number(cell.id);
-                    cell.opened = Boolean(cell.isFree || state.drawnSet.has(numId));
+                    const isDrawnMatch = !cell.isFree && state.drawnSet.has(numId);
+                    cell.opened = Boolean(cell.isFree || isDrawnMatch);
                     cell.inBingoLine = false;
-                    if (!cell.isFree && numId === state.latestDrawnId) hitLatest = true;
+                    if (!cell.isFree && numId === Number(state.latestDrawnId)) {
+                        hitLatest = true;
+                    }
                 }
             }
 
@@ -1167,6 +1187,13 @@
                 clearInterval(state.spinIntervalId);
                 state.spinIntervalId = null;
             }
+            const spinOv = document.getElementById('pokeballSpinOverlay');
+            if (spinOv) spinOv.classList.add('hidden');
+            const drawBtn = document.getElementById('drawButton');
+            const quickBtn = document.getElementById('quickDrawButton');
+            if (drawBtn) { drawBtn.disabled = false; drawBtn.classList.remove('opacity-60'); }
+            if (quickBtn) { quickBtn.disabled = false; }
+
             const saved = loadSavedPrefs();
             if (!preserveSetup) {
                 if (saved?.playerCount && [1, 2, 3].includes(saved.playerCount)) {
@@ -1212,6 +1239,7 @@
             state.players.forEach(p => syncAndEvaluatePlayer(p));
             updatePlayerCountButtonUI();
             updateTopLotteryDisplay(null);
+            updateHitBanner(null, []);
             renderAllPlayerCards();
             renderMiniScoreboard();
             renderHorizontalHistory();
@@ -1229,11 +1257,11 @@
 
             const grid = document.getElementById('cardsGrid');
             if (state.playerCount === 1) {
-                grid.className = "h-[67.5dvh] max-w-xl mx-auto w-full grid grid-cols-1 gap-2 items-stretch overflow-hidden shrink-0";
+                grid.className = "flex-1 min-h-0 max-w-xl mx-auto w-full grid grid-cols-1 gap-2 items-stretch overflow-hidden";
             } else if (state.playerCount === 2) {
-                grid.className = "h-[67.5dvh] max-w-5xl mx-auto w-full grid grid-cols-2 gap-2 sm:gap-4 items-stretch overflow-hidden shrink-0";
+                grid.className = "flex-1 min-h-0 max-w-5xl mx-auto w-full grid grid-cols-2 gap-2 sm:gap-4 items-stretch overflow-hidden";
             } else {
-                grid.className = "h-[67.5dvh] w-full grid grid-cols-3 gap-1.5 sm:gap-3 items-stretch overflow-hidden shrink-0";
+                grid.className = "flex-1 min-h-0 w-full grid grid-cols-3 gap-1.5 sm:gap-3 items-stretch overflow-hidden";
             }
         }
 
@@ -1381,7 +1409,7 @@
             const item = POKEMON_POOL.find(x => x.id === pickedId);
 
             if (isQuick) {
-                playBallOpenPopSound();
+                try { playBallOpenPopSound(); } catch (_) {}
                 completeDrawAndOpenCards(item);
                 return;
             }
@@ -1395,10 +1423,12 @@
             if (state.spinIntervalId) clearInterval(state.spinIntervalId);
 
             state.spinIntervalId = setInterval(() => {
-                const info = BALL_SPIN_STEPS[step % BALL_SPIN_STEPS.length];
-                ballImg.src = info.img;
-                ballBadge.textContent = info.label;
-                playBallWobbleSound(0.95 + step * 0.14);
+                try {
+                    const info = BALL_SPIN_STEPS[step % BALL_SPIN_STEPS.length];
+                    ballImg.src = info.img;
+                    ballBadge.textContent = info.label;
+                    playBallWobbleSound(0.95 + step * 0.14);
+                } catch (_) {}
                 step++;
                 if (step >= BALL_SPIN_STEPS.length) {
                     clearInterval(state.spinIntervalId);
@@ -1409,62 +1439,89 @@
             }, 105);
         }
 
-        function completeDrawAndOpenCards(item) {
-            const numId = Number(item.id);
-            state.drawnSet.add(numId);
-            state.drawnHistory.unshift(numId);
-            state.latestDrawnId = numId;
-
-            playBallOpenPopSound();
-            const mainStage = document.getElementById('mainStage');
-            mainStage.classList.remove('shake-active');
-            void mainStage.offsetWidth;
-            mainStage.classList.add('shake-active');
-
-            const hitPlayers = [];
-            const reachUpPlayers = [];
-            const bingoUpPlayers = [];
-
-            state.players.forEach((player, idx) => {
-                const res = syncAndEvaluatePlayer(player);
-                if (idx < state.playerCount) {
-                    if (res.hitLatest) hitPlayers.push(player);
-                    if (res.bingoIncreased) bingoUpPlayers.push(player);
-                    else if (res.reachIncreased) reachUpPlayers.push(player);
-                }
-            });
-
-            updateTopLotteryDisplay(item);
-            renderAllPlayerCards();
-            renderMiniScoreboard();
-            renderHorizontalHistory();
-            renderFullHistoryModalGrid();
-
-            const hitNamesLog = hitPlayers.map(p => `【${p.name}】`).join("・");
+        function updateHitBanner(item, hitPlayers) {
+            const banner = document.getElementById('drawHitStatusBanner');
+            if (!banner) return;
+            if (!item) {
+                banner.className = "mt-1 text-[10px] sm:text-xs font-black px-2 py-0.5 rounded-lg bg-slate-900/90 border border-slate-700 text-slate-300 truncate";
+                banner.textContent = "🎯 抽選で出たポケモンがカードにいると、自動でピカッと黄金に開くぞ！";
+                return;
+            }
+            const colLetter = ["B", "I", "N", "G", "O"][Math.floor((item.id - 1) / 15)];
             if (hitPlayers.length > 0) {
-                addCommentary(`🔴 No.${item.id}『${item.name}』登場！ → ${hitNamesLog} がポケモンゲット！！`, "text-yellow-300 font-black");
+                const names = hitPlayers.map(p => `【${p.name}】`).join('');
+                banner.className = "mt-1 text-[10px] sm:text-xs font-black px-2.5 py-0.5 rounded-lg bg-gradient-to-r from-yellow-300 via-amber-400 to-orange-400 text-black border border-white shadow truncate";
+                banner.textContent = `⭕ アタリ！！ ${names} の『${colLetter}-${item.id} ${item.name}』がひらいたぞ！！`;
             } else {
-                addCommentary(`💨 No.${item.id}『${item.name}』登場！（現在のカードには配置なし）`, "text-slate-400");
+                banner.className = "mt-1 text-[10px] sm:text-xs font-bold px-2 py-0.5 rounded-lg bg-slate-900/95 border border-slate-700 text-slate-300 truncate";
+                banner.textContent = `💨 『${colLetter}-${item.id} ${item.name}』は いまのカードには いないよ！つぎを投げよう！`;
             }
+        }
 
-            playSummonSequence(item, hitPlayers, reachUpPlayers, bingoUpPlayers);
+        function completeDrawAndOpenCards(item) {
+            try {
+                const numId = Number(item.id);
+                state.drawnSet.add(numId);
+                if (!state.drawnHistory.includes(numId)) {
+                    state.drawnHistory.unshift(numId);
+                }
+                state.latestDrawnId = numId;
 
-            if (bingoUpPlayers.length > 0) {
-                playBingoFanfare();
-                triggerPokeballFireworks();
-                showBingoModal(bingoUpPlayers[0]);
-            } else if (reachUpPlayers.length > 0) {
-                playCaptureChime(true);
-            } else if (hitPlayers.length > 0) {
-                playCaptureChime(false);
+                const hitPlayers = [];
+                const reachUpPlayers = [];
+                const bingoUpPlayers = [];
+
+                // 1. まず最優先で全カードのヒット・オープン判定とDOM再描画を100%確実に完了させる！
+                state.players.forEach((player, idx) => {
+                    const res = syncAndEvaluatePlayer(player);
+                    if (idx < state.playerCount) {
+                        if (res.hitLatest) hitPlayers.push(player);
+                        if (res.bingoIncreased) bingoUpPlayers.push(player);
+                        else if (res.reachIncreased) reachUpPlayers.push(player);
+                    }
+                });
+
+                updateTopLotteryDisplay(item);
+                updateHitBanner(item, hitPlayers);
+                renderAllPlayerCards();
+                renderMiniScoreboard();
+                renderHorizontalHistory();
+                renderFullHistoryModalGrid();
+
+                const hitNamesLog = hitPlayers.map(p => `【${p.name}】`).join("・");
+                if (hitPlayers.length > 0) {
+                    addCommentary(`⭕ No.${item.id}『${item.name}』登場！ → ${hitNamesLog} のカードがひらいた！！`, "text-yellow-300 font-black");
+                } else {
+                    addCommentary(`💨 No.${item.id}『${item.name}』登場！（現在のカードには配置なし）`, "text-slate-400");
+                }
+
+                // 2. その後で画面シェイク・効果音・ボイス演出を安全に再生
+                try {
+                    const mainStage = document.getElementById('mainStage');
+                    mainStage.classList.remove('shake-active');
+                    void mainStage.offsetWidth;
+                    mainStage.classList.add('shake-active');
+                } catch (_) {}
+
+                try { playBallOpenPopSound(); } catch (_) {}
+                try { playSummonSequence(item, hitPlayers, reachUpPlayers, bingoUpPlayers); } catch (_) {}
+
+                if (bingoUpPlayers.length > 0) {
+                    try { playBingoFanfare(); } catch (_) {}
+                    try { triggerPokeballFireworks(); } catch (_) {}
+                    showBingoModal(bingoUpPlayers[0]);
+                } else if (reachUpPlayers.length > 0) {
+                    try { playCaptureChime(true); } catch (_) {}
+                } else if (hitPlayers.length > 0) {
+                    try { playCaptureChime(false); } catch (_) {}
+                }
+            } finally {
+                state.isSpinning = false;
+                const drawBtn = document.getElementById('drawButton');
+                const quickBtn = document.getElementById('quickDrawButton');
+                if (drawBtn) { drawBtn.disabled = false; drawBtn.classList.remove('opacity-60'); }
+                if (quickBtn) { quickBtn.disabled = false; }
             }
-
-            state.isSpinning = false;
-            const drawBtn = document.getElementById('drawButton');
-            const quickBtn = document.getElementById('quickDrawButton');
-            drawBtn.disabled = false;
-            quickBtn.disabled = false;
-            drawBtn.classList.remove('opacity-60');
         }
 
         /* ==========================================================
@@ -1539,6 +1596,9 @@
         }
 
         function renderAllPlayerCards() {
+            // 描画のたびに必ず全プレイヤーの開封状態・リーチ・ビンゴラインを100%同期させる
+            state.players.forEach(p => syncAndEvaluatePlayer(p));
+
             const container = document.getElementById('cardsGrid');
             container.innerHTML = '';
 
@@ -1570,51 +1630,63 @@
                 for (let r = 0; r < 5; r++) {
                     for (let c = 0; c < 5; c++) {
                         const cell = player.grid[r][c];
-                        const isLatestHit = (!cell.isFree && cell.id === state.latestDrawnId);
+                        const isLatestHit = (!cell.isFree && Number(cell.id) === Number(state.latestDrawnId));
                         const colBadge = getColBadgeColor(c);
 
                         let frameClass = '';
                         let imgFilterClass = '';
                         let sealBadgeHtml = '';
+                        let centerOverlayHtml = '';
                         let nameRibbonClass = '';
 
                         if (isLatestHit) {
                             frameClass = 'cell-latest-hit holo-card-opened';
-                            imgFilterClass = 'brightness-110 saturate-125 scale-105';
-                            sealBadgeHtml = `<span class="bg-yellow-300 text-black font-black text-[8px] sm:text-[9px] px-1 rounded shadow">🔴GET!</span>`;
-                            nameRibbonClass = `bg-gradient-to-r ${leader.openRibbon} text-yellow-100`;
+                            imgFilterClass = 'brightness-110 saturate-130 scale-105';
+                            sealBadgeHtml = `<span class="bg-red-600 text-yellow-200 border border-yellow-200 font-black text-[8px] sm:text-[9px] px-1 rounded-full shadow leading-none shrink-0">🎯開</span>`;
+                            centerOverlayHtml = `<div class="absolute inset-1 rounded-full border-[3px] sm:border-4 border-red-500/90 ring-2 ring-yellow-300 shadow-[0_0_12px_rgba(250,204,21,0.95)] pointer-events-none z-10"></div>`;
+                            nameRibbonClass = 'bg-gradient-to-r from-yellow-300 via-amber-300 to-yellow-400 text-black';
                         } else if (cell.inBingoLine) {
                             frameClass = 'cell-bingo-line holo-card-opened';
-                            imgFilterClass = 'brightness-110 saturate-125';
-                            sealBadgeHtml = `<span class="bg-yellow-300 text-black font-black text-[8px] sm:text-[9px] px-1 rounded shadow">🏆殿堂</span>`;
-                            nameRibbonClass = 'bg-gradient-to-r from-amber-500 via-red-600 to-amber-500 text-white';
+                            imgFilterClass = 'brightness-110 saturate-130';
+                            sealBadgeHtml = `<span class="bg-yellow-300 text-black font-black text-[8px] sm:text-[9px] px-1 rounded-full shadow leading-none shrink-0">🏆</span>`;
+                            centerOverlayHtml = `<div class="absolute inset-1 rounded-full border-[3px] sm:border-4 border-yellow-300 ring-2 ring-red-500 shadow-[0_0_12px_rgba(253,224,71,0.95)] pointer-events-none z-10"></div>`;
+                            nameRibbonClass = 'bg-gradient-to-r from-yellow-200 via-amber-300 to-yellow-200 text-black';
                         } else if (cell.opened) {
-                            frameClass = `border-2 ${leader.openBorder} holo-card-opened`;
-                            imgFilterClass = 'brightness-105 saturate-115';
+                            frameClass = 'cell-opened-card holo-card-opened';
+                            imgFilterClass = 'brightness-110 saturate-125';
                             sealBadgeHtml = cell.isFree
-                                ? `<span class="bg-yellow-300 text-black font-black text-[8px] px-1 rounded shadow">FREE</span>`
-                                : `<span class="bg-red-600 text-white border border-yellow-200 font-black text-[8px] px-1 rounded shadow">${leader.sealIcon}GET</span>`;
-                            nameRibbonClass = `bg-gradient-to-r ${leader.openRibbon} text-white`;
+                                ? `<span class="bg-yellow-300 text-black font-black text-[7.5px] sm:text-[9px] px-1 rounded shadow leading-none shrink-0">FREE</span>`
+                                : `<span class="bg-red-600 text-white border border-yellow-200 font-black text-[8px] sm:text-[9px] px-1 rounded-full shadow leading-none shrink-0">⭕</span>`;
+                            centerOverlayHtml = `<div class="absolute inset-1 rounded-full border-[2.5px] sm:border-[3.5px] border-red-500/85 ring-1 ring-yellow-300/90 pointer-events-none z-10"></div>`;
+                            nameRibbonClass = 'bg-gradient-to-r from-yellow-300 via-amber-400 to-orange-400 text-black';
                         } else {
-                            frameClass = 'border border-slate-700/90 hover:border-yellow-400/70';
-                            imgFilterClass = 'brightness-[0.62] contrast-105 saturate-90 group-hover:brightness-90';
-                            nameRibbonClass = 'bg-black/80 text-slate-200';
+                            // 未開封マスは明確に暗転＆グレースケールにして「まだ開いていない」が一目で分かるようにする！
+                            frameClass = 'border border-slate-700/80 hover:border-slate-400';
+                            imgFilterClass = 'grayscale-[82%] brightness-[0.40] contrast-105 group-hover:brightness-[0.55]';
+                            nameRibbonClass = 'bg-slate-950/90 text-slate-400';
                         }
 
-                        const cellPortrait = cell.isFree ? leader.portrait : cell.img;
-                        const displayCardName = cell.isFree ? `${leader.charName}★` : cell.cardName;
+                        // 中央FREEマスはマスターボール画像にして、盤面の相棒ポケモン番号マスと重複混同しないようにする！
+                        const cellPortrait = cell.isFree ? '../assets/cards/free.webp' : cell.img;
+                        const displayCardName = cell.isFree
+                            ? '★ FREE ★'
+                            : (cell.opened ? `⭕${cell.cardName}` : cell.cardName);
+                        const nameTextClass = cell.opened
+                            ? 'text-black font-black'
+                            : 'text-slate-300 font-bold';
 
                         cellsHtml += `
-                            <button onclick="handleCellTap(${pIdx}, ${r}, ${c})" class="group relative w-full h-full min-h-0 rounded-xl overflow-hidden bg-slate-900 transition active:scale-95 flex flex-col justify-between ${frameClass}">
-                                <img src="${cellPortrait}" alt="${displayCardName}" loading="lazy" class="absolute inset-0 w-full h-full object-cover transition duration-200 ${imgFilterClass}">
-                                <div class="relative z-10 w-full flex items-start justify-between p-0.5 sm:p-1 pointer-events-none">
-                                    <span class="${cell.isFree ? 'bg-yellow-300 text-black' : colBadge} font-black text-[8px] sm:text-[10px] px-1 py-0.1 rounded shadow leading-tight border border-black/40">
+                            <button onclick="handleCellTap(${pIdx}, ${r}, ${c})" class="group relative w-full h-full min-h-0 rounded-xl overflow-hidden bg-slate-950 transition active:scale-95 flex flex-col justify-between ${frameClass}">
+                                <img src="${cellPortrait}" alt="${displayCardName}" class="absolute inset-0 w-full h-full object-cover transition duration-200 ${imgFilterClass}">
+                                ${centerOverlayHtml}
+                                <div class="relative z-20 w-full flex items-start justify-between gap-0.5 p-0.5 sm:p-1 pointer-events-none">
+                                    <span class="${cell.isFree ? 'bg-yellow-300 text-black' : colBadge} font-black text-[8px] sm:text-[10px] px-1 py-0.1 rounded shadow leading-tight border border-black/40 shrink-0">
                                         ${cell.isFree ? '★' : cell.id}
                                     </span>
                                     ${sealBadgeHtml}
                                 </div>
-                                <div class="relative z-10 w-full ${nameRibbonClass} backdrop-blur-[1px] py-0.5 px-0.5 border-t border-white/15 pointer-events-none">
-                                    <span class="block text-[8px] sm:text-[10px] tracking-tighter font-black leading-none truncate text-center text-stroke-xs">
+                                <div class="relative z-20 w-full ${nameRibbonClass} py-0.5 px-0.5 border-t border-white/20 pointer-events-none">
+                                    <span class="block text-[8px] sm:text-[10px] tracking-tighter leading-none truncate text-center ${nameTextClass}">
                                         ${displayCardName}
                                     </span>
                                 </div>
@@ -1679,15 +1751,20 @@
         function handleCellTap(playerIdx, r, c) {
             unlockTabletAudioOnce();
             const player = state.players[playerIdx];
+            // タップ時にも念のため即時再同期
+            syncAndEvaluatePlayer(player);
+            renderAllPlayerCards();
+            renderMiniScoreboard();
+
             const cell = player.grid[r][c];
             if (cell.isFree) {
-                playBallWobbleSound(1.2);
+                try { playBallWobbleSound(1.2); } catch (_) {}
                 playLeaderSelectVoice(player.leader);
                 return;
             }
             const item = POKEMON_POOL.find(x => x.id === Number(cell.id));
             if (item) {
-                playBallWobbleSound(1.05);
+                try { playBallWobbleSound(1.05); } catch (_) {}
                 openCardZoomById(item.id);
             }
         }
