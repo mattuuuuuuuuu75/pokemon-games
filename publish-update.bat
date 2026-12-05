@@ -13,7 +13,7 @@ if errorlevel 1 (
 echo Publishing update to GitHub Pages (https://mattuuuuuuuuu75.github.io/pokemon-games/)...
 "%GIT_EXE%" add -A
 "%GIT_EXE%" commit -m "Update pokemon-games content"
-"%GIT_EXE%" push origin main
+"%GIT_EXE%" -c http.sslBackend=openssl push origin main
 
 echo Done! GitHub Pages will reflect the update within ~30-60 seconds.
 pause
