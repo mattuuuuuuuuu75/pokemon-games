@@ -21,9 +21,10 @@
         html, body {
             margin: 0;
             padding: 0;
-            width: 100vw;
-            height: 100dvh;
-            max-height: 100dvh;
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
             overflow: hidden;
             font-family: 'M PLUS Rounded 1c', sans-serif;
             background-color: #071318;
@@ -35,6 +36,16 @@
         }
         .text-outline-sm {
             text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000;
+        }
+
+        /* 絵本ステッカー風の白フチ＋影で、暗い背景でもどの端末でもクッキリ見える！ */
+        .poke-sticker-img {
+            filter:
+                drop-shadow(1.5px 0 0 rgba(255, 255, 255, 0.92))
+                drop-shadow(-1.5px 0 0 rgba(255, 255, 255, 0.92))
+                drop-shadow(0 1.5px 0 rgba(255, 255, 255, 0.92))
+                drop-shadow(0 -1.5px 0 rgba(255, 255, 255, 0.92))
+                drop-shadow(0 4px 6px rgba(0, 0, 0, 0.78));
         }
 
         @keyframes gentleBob {
@@ -50,7 +61,7 @@
         }
         .poke-found-anim {
             animation: targetFoundPop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) forwards !important;
-            z-index: 950 !important;
+            z-index: 3500 !important;
         }
 
         @keyframes wrongWiggle {
@@ -70,10 +81,10 @@
         }
 
         @keyframes shinySparkle {
-            0%, 80%, 100% { filter: drop-shadow(0 2px 4px rgba(0,0,0,0.65)); }
-            90% { filter: drop-shadow(0 0 14px #fef08a) brightness(1.22); }
+            0%, 80%, 100% { transform: scale(1); }
+            90% { transform: scale(1.08); filter: brightness(1.22); }
         }
-        .shiny-glint { animation: shinySparkle 3.6s ease-in-out infinite; }
+        .shiny-glint { animation: shinySparkle 3.4s ease-in-out infinite; }
 
         .manga-burst {
             background: repeating-conic-gradient(
@@ -82,9 +93,11 @@
                 transparent 3deg 9deg
             );
         }
+
+        .safe-top { padding-top: max(4px, env(safe-area-inset-top)); }
     </style>
 </head>
-<body class="relative w-screen h-[100dvh] overflow-hidden flex flex-col justify-between">
+<body class="flex flex-col justify-between">
 
     <audio id="voiceAudio" preload="auto" playsinline class="hidden"></audio>
     <canvas id="fxCanvas" class="fixed inset-0 pointer-events-none z-40"></canvas>
@@ -95,11 +108,11 @@
     <div id="setupOverlay" class="fixed inset-0 z-50 bg-gradient-to-br from-slate-950 via-emerald-950/95 to-teal-950 flex flex-col justify-between p-3 sm:p-5 overflow-y-auto">
         <div class="manga-burst fixed inset-0 pointer-events-none"></div>
 
-        <div class="relative z-10 w-full max-w-6xl mx-auto flex items-center justify-between shrink-0">
+        <div class="relative z-10 w-full max-w-6xl mx-auto flex items-center justify-between gap-2 shrink-0">
             <a href="../index.html" class="px-3 py-1.5 rounded-2xl bg-slate-800/90 border-2 border-emerald-400 text-emerald-200 font-black text-xs sm:text-sm flex items-center gap-1.5 active:scale-95">
                 <span>🏠</span><span>ゲーム いちらんへ</span>
             </a>
-            <div class="inline-flex items-center gap-2 bg-gradient-to-r from-lime-300 via-emerald-400 to-teal-400 text-black font-black text-xs sm:text-sm px-4 py-1 rounded-full border-2 border-white shadow">
+            <div class="hidden sm:inline-flex items-center gap-2 bg-gradient-to-r from-lime-300 via-emerald-400 to-teal-400 text-black font-black text-xs sm:text-sm px-4 py-1 rounded-full border-2 border-white shadow">
                 <span>🔍 ウォーリーをさがせ！ふう ポケモンたんけん</span>
             </div>
             <div class="flex items-center gap-2">
@@ -140,7 +153,7 @@
             </div>
         </div>
 
-        <div class="relative z-10 w-full max-w-6xl mx-auto text-center pb-1">
+        <div class="relative z-10 w-full max-w-6xl mx-auto text-center pb-2">
             <button onclick="startPanoramaGame()" class="px-10 py-3 sm:py-4 rounded-3xl font-black text-lg sm:text-2xl text-black bg-gradient-to-r from-yellow-300 via-lime-300 to-emerald-400 border-4 border-white shadow-[0_0_30px_rgba(52,211,153,0.9)] active:scale-95 transition inline-flex items-center gap-3">
                 <span>🔍</span>
                 <span>たんけん スタート！！</span>
@@ -149,68 +162,77 @@
     </div>
 
     <!-- ==========================================================
-         メインたんけん画面（100dvh 固定）
+         メインたんけん画面（2段ヘッダーで「おだいのポケモン」がどの端末でも100%ぜんぶ見える！）
     =========================================================== -->
-    <!-- 上部：おだいのポケモンリスト ＆ 操作バー -->
-    <header class="relative z-30 bg-gradient-to-r from-slate-950 via-emerald-950 to-slate-950 border-b-2 border-emerald-400 px-2 sm:px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 shrink-0">
-        <!-- 左：ホーム・ワールド変更・タイマー -->
-        <div class="flex items-center gap-1.5 shrink-0">
-            <a href="../index.html" class="px-2 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-emerald-400/70 text-xs font-black flex items-center gap-1 active:scale-95" title="ポータルへ">🏠</a>
-            <button onclick="returnToSetup()" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-yellow-400/70 text-yellow-200 text-xs font-black active:scale-95">
-                🌍 ワールドを かえる
-            </button>
-            <div class="bg-black/75 border border-emerald-400/60 px-2.5 py-1 rounded-xl text-xs sm:text-sm font-black text-emerald-300">
-                ⏱️ <span id="timerLabel">00:00</span>
+    <header class="relative z-30 bg-gradient-to-r from-slate-950 via-emerald-950 to-slate-950 border-b-2 border-emerald-400 shrink-0 safe-top">
+        <!-- 1段目：操作ボタンバー -->
+        <div class="px-2 sm:px-3 py-1 flex items-center justify-between gap-1.5 border-b border-emerald-500/30">
+            <div class="flex items-center gap-1.5 shrink-0">
+                <a href="../index.html" class="px-2 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 border border-emerald-400/70 text-xs font-black flex items-center gap-1 active:scale-95" title="ポータルへ">🏠</a>
+                <button onclick="returnToSetup()" class="px-2.5 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 border border-yellow-400/70 text-yellow-200 text-[11px] sm:text-xs font-black active:scale-95">
+                    🌍 ワールドを かえる
+                </button>
+                <div class="bg-black/75 border border-emerald-400/60 px-2 py-0.5 rounded-xl text-[11px] sm:text-xs font-black text-emerald-300">
+                    ⏱️ <span id="timerLabel">00:00</span>
+                </div>
+            </div>
+
+            <div class="hidden lg:flex items-center gap-1.5 text-xs font-black text-yellow-200 whitespace-nowrap">
+                <span>👇 さがす ポケモン（タッチで なきごえが きけるよ！）</span>
+            </div>
+
+            <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+                <button onclick="resetViewportToFit()" class="px-2 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 border border-cyan-400/70 text-cyan-200 text-[11px] sm:text-xs font-black active:scale-95" title="マップぜんたいを みる">
+                    🗺️ ぜんたい
+                </button>
+                <button onclick="cycleZoomLevel()" id="zoomBtn" class="px-2.5 py-1 rounded-xl bg-sky-900 hover:bg-sky-800 border-2 border-sky-300 text-sky-100 text-[11px] sm:text-xs font-black flex items-center gap-1 shadow active:scale-95">
+                    <span>🔍</span><span id="zoomBtnText">ズーム 1.0x</span>
+                </button>
+                <button onclick="triggerRotomHint()" class="px-2.5 py-1 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-black border-2 border-white text-[11px] sm:text-xs font-black flex items-center gap-1 shadow active:scale-95">
+                    <span>💡</span><span>ヒント</span>
+                </button>
+                <button onclick="toggleMute()" class="mute-btn px-2 py-1 rounded-xl bg-emerald-900 border border-emerald-400 text-xs font-black active:scale-95">🔊</button>
+                <button onclick="toggleGameFullscreen()" data-fs-mode="icon" class="fs-toggle-btn px-2 py-1 rounded-xl bg-sky-900 hover:bg-sky-800 border border-sky-300 text-sky-100 text-xs font-black active:scale-95" title="ぜんがめん">⛶</button>
             </div>
         </div>
 
-        <!-- 中央：さがす「おだいのポケモン」カードバー -->
-        <div id="targetsBar" class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto py-0.5 flex-1 justify-center"></div>
-
-        <!-- 右：虫めがねズーム ＆ ロトムのヒント ＆ 音 -->
-        <div class="flex items-center gap-1.5 shrink-0">
-            <button onclick="cycleZoomLevel()" id="zoomBtn" class="px-2.5 py-1.5 rounded-xl bg-sky-900 hover:bg-sky-800 border-2 border-sky-300 text-sky-100 text-xs sm:text-sm font-black flex items-center gap-1 shadow active:scale-95">
-                <span>🔍</span><span id="zoomBtnText">1.0x</span>
-            </button>
-            <button onclick="triggerRotomHint()" class="px-2.5 py-1.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-black border-2 border-white text-xs sm:text-sm font-black flex items-center gap-1 shadow active:scale-95">
-                <span>💡</span><span>ヒント</span>
-            </button>
-            <button onclick="toggleMute()" class="mute-btn px-2 py-1.5 rounded-xl bg-emerald-900 border border-emerald-400 text-xs sm:text-sm font-black active:scale-95">🔊</button>
-            <button onclick="toggleGameFullscreen()" data-fs-mode="icon" class="fs-toggle-btn px-2.5 py-1.5 rounded-xl bg-sky-900 hover:bg-sky-800 border border-sky-300 text-sky-100 text-xs sm:text-sm font-black active:scale-95" title="ぜんがめん">⛶</button>
+        <!-- 2段目：画面横幅100%を使った「おだいのポケモン」一覧棚（見切れゼロ・折り返し完全表示！） -->
+        <div class="w-full bg-slate-950/85 px-1.5 sm:px-3 py-1">
+            <div id="targetsBar" class="w-full flex flex-wrap items-center justify-center gap-1 sm:gap-1.5"></div>
         </div>
     </header>
 
     <!-- 対戦モード用スコアバー（2〜4人モード時のみ表示） -->
-    <div id="battleScoreBar" class="hidden relative z-25 bg-slate-900/95 border-b border-slate-700 px-3 py-1 items-center justify-center gap-2 sm:gap-4 shrink-0"></div>
+    <div id="battleScoreBar" class="hidden relative z-25 bg-slate-900/95 border-b border-slate-700 px-3 py-1 items-center justify-center gap-2 sm:gap-4 flex-wrap shrink-0"></div>
 
-    <!-- 中央：ドラッグ＆ズーム自在の巨大パノラマビューポート -->
+    <!-- 中央：全体が確実におさまるパノラマビューポート -->
     <main id="viewportContainer" class="relative flex-1 min-h-0 w-full overflow-hidden bg-slate-950 cursor-grab active:cursor-grabbing touch-none">
         <!-- 1920x1080 仮想パノラマステージ -->
-        <div id="panoramaStage" class="absolute top-0 left-0 origin-top-left will-change-transform" style="width:1920px; height:1080px;">
+        <div id="panoramaStage" class="absolute top-0 left-0 origin-top-left will-change-transform rounded-xl overflow-hidden shadow-2xl" style="width:1920px; height:1080px;">
             <img id="worldBgImg" src="./assets/world_forest.webp" alt="ワールド" draggable="false" class="absolute inset-0 w-full h-full object-cover pointer-events-none select-none">
 
             <!-- ロトムのヒントレーダーリング -->
-            <div id="hintRadarRing" class="hidden absolute pointer-events-none z-[900] w-64 h-64 rounded-full border-8 border-yellow-300 bg-yellow-300/20 shadow-[0_0_45px_rgba(253,224,71,0.95)] hint-radar-ring"></div>
+            <div id="hintRadarRing" class="hidden absolute pointer-events-none z-[3200] w-64 h-64 rounded-full border-8 border-yellow-300 bg-yellow-300/20 shadow-[0_0_45px_rgba(253,224,71,0.95)] hint-radar-ring"></div>
 
-            <!-- 145匹のポケモン配置レイヤー -->
+            <!-- ポケモン配置レイヤー -->
             <div id="crowdLayer" class="absolute inset-0"></div>
 
             <!-- 吹き出しポップアップレイヤー -->
-            <div id="speechLayer" class="absolute inset-0 pointer-events-none z-[980]"></div>
+            <div id="speechLayer" class="absolute inset-0 pointer-events-none z-[3800]"></div>
         </div>
 
         <!-- トースト通知バナー -->
-        <div id="discoveryBanner" class="hidden pointer-events-none fixed top-20 left-1/2 -translate-x-1/2 z-40 px-5 py-2 rounded-full bg-gradient-to-r from-yellow-300 via-amber-400 to-orange-500 text-black font-black text-sm sm:text-xl border-4 border-white shadow-[0_6px_30px_rgba(0,0,0,0.75)] whitespace-nowrap"></div>
+        <div id="discoveryBanner" class="hidden pointer-events-none fixed top-28 left-1/2 -translate-x-1/2 z-40 px-4 sm:px-5 py-2 rounded-full bg-gradient-to-r from-yellow-300 via-amber-400 to-orange-500 text-black font-black text-xs sm:text-lg border-4 border-white shadow-[0_6px_30px_rgba(0,0,0,0.75)] max-w-[92vw] text-center truncate"></div>
 
-        <!-- ズーム時のミニマップ（右下） -->
-        <div id="minimapBox" class="hidden absolute bottom-3 right-3 z-30 w-36 h-20 rounded-xl border-2 border-white/80 overflow-hidden shadow-2xl bg-black/80 pointer-events-none">
+        <!-- ズーム時のミニマップ（右上・操作の邪魔にならず半透明） -->
+        <div id="minimapBox" class="hidden absolute top-2.5 right-2.5 z-30 w-28 h-16 sm:w-36 sm:h-20 rounded-xl border-2 border-white/80 overflow-hidden shadow-2xl bg-black/75 opacity-85 pointer-events-none">
             <img id="minimapImg" src="./assets/world_forest.webp" alt="" class="w-full h-full object-cover opacity-75">
-            <div id="minimapRect" class="absolute border-2 border-yellow-300 bg-yellow-300/20"></div>
+            <div id="minimapRect" class="absolute border-2 border-yellow-300 bg-yellow-300/25"></div>
         </div>
 
-        <!-- 操作ガイドピル（左下） -->
-        <div class="absolute bottom-2.5 left-3 z-20 bg-black/70 border border-white/25 rounded-full px-3 py-1 text-[10px] sm:text-xs font-bold text-emerald-200 pointer-events-none">
-            👆 ゆびで スライドして さがそう！ どのポケモンを タッチしても なきごえが きけるよ♪
+        <!-- 開始後自動で消える操作ガイドピル（ポケモンを隠さない！） -->
+        <div id="guideToast" class="transition-opacity duration-500 absolute bottom-3 left-1/2 -translate-x-1/2 z-20 bg-black/80 border border-emerald-300/60 rounded-full px-4 py-1 text-[11px] sm:text-xs font-bold text-emerald-200 pointer-events-none whitespace-nowrap shadow-lg">
+            👆 ピンチや 🔍ボタンで おおきく できるよ！ ポケモンを タッチしてね♪
         </div>
     </main>
 
@@ -219,7 +241,7 @@
         <div class="bg-slate-900 border-4 border-yellow-300 rounded-3xl p-5 max-w-lg w-full text-center space-y-4 shadow-2xl">
             <div class="inline-block bg-yellow-300 text-black font-black text-xs sm:text-sm px-4 py-1 rounded-full">🎉 ナイス はっけん！！</div>
             <div class="flex items-center justify-center gap-3">
-                <img id="whoFoundImg" src="" alt="" class="w-20 h-20 object-contain drop-shadow-[0_0_12px_rgba(250,204,21,0.9)]">
+                <img id="whoFoundImg" src="" alt="" class="w-20 h-20 object-contain poke-sticker-img">
                 <div class="text-left">
                     <div id="whoFoundName" class="text-2xl sm:text-3xl font-black text-yellow-300 text-outline">ピカチュウ</div>
                     <div class="text-sm sm:text-base font-bold text-white">だれが みつけたかな？ タッチしてね！</div>
@@ -294,8 +316,8 @@
 
         const DIFFICULTIES = {
             easy:   { id: 'easy',   label: '🌱 かんたん',   sub: '48ひき・おだい3びき', totalCount: 48,  targetCount: 3, shinyCount: 0, spriteScale: 1.22 },
-            normal: { id: 'normal', label: '⚡ ふつう',     sub: '92ひき・おだい5＋✨1', totalCount: 92,  targetCount: 5, shinyCount: 1, spriteScale: 1.0  },
-            hard:   { id: 'hard',   label: '👑 マスター',   sub: '145ひき・おだい7＋✨2', totalCount: 145, targetCount: 7, shinyCount: 2, spriteScale: 0.84 }
+            normal: { id: 'normal', label: '⚡ ふつう',     sub: '92ひき・おだい5＋✨1', totalCount: 92,  targetCount: 5, shinyCount: 1, spriteScale: 1.02 },
+            hard:   { id: 'hard',   label: '👑 マスター',   sub: '140ひき・おだい7＋✨2', totalCount: 140, targetCount: 7, shinyCount: 2, spriteScale: 0.86 }
         };
 
         const PLAYER_BADGES = [
@@ -305,7 +327,6 @@
             { id: 3, label: '4P リザードン', color: '#ea580c', avatar: '../assets/cards/leader_charizard.webp' }
         ];
 
-        // 色・形が似た「そっくりデコイ」マップ（ウォーリーをさがせ！ならではの楽しい迷彩！）
         const SIMILAR_DECOYS = {
             25:  [172, 26, 702, 921, 835, 311, 312, 778, 54],
             133: [136, 37, 58, 725, 653, 926],
@@ -324,18 +345,20 @@
             audioManifest: null,
             worldId: 'forest',
             diffId: 'normal',
-            playerMode: 1, // 1 = みんなで協力, 2..4 = 対戦人数
+            playerMode: 1,
             zoom: 1.0,
             panX: 0,
             panY: 0,
             baseFitScale: 1.0,
-            targets: [],       // [{ uid, dexId, name, spriteImg, crySrc, bingoId, found, isShiny }]
-            placedItems: [],   // 全配置スプライト
+            targets: [],
+            placedItems: [],
             playerScores: [0, 0, 0, 0],
             pendingFoundItem: null,
             elapsedSec: 0,
             timerId: null,
             hintTimeout: null,
+            hintCursor: 0,
+            guideTimer: null,
             isCleared: false
         };
 
@@ -489,7 +512,11 @@
         function selectMode(n)   { playChime('tap'); state.playerMode = n; renderSetupUI(); }
 
         /* ==========================================================
-           4. パノラマ群衆生成アルゴリズム（お題ユニーク保証＋そっくり迷彩配置）
+           4. おだいポケモンが絶対に隠れない配置アルゴリズム！
+              - 画面端マージンを十分確保 (x: 115..1805, y: 110..965)
+              - おだいポケモンの周囲には必ずクリアランス(距離確保)を設け、
+                他のポケモンの裏に隠れることを100%防止！
+              - さらに z-index でもおだいポケモンを最前面レイヤーに保証！
         ========================================================== */
         function shuffle(arr) {
             const a = [...arr];
@@ -504,6 +531,7 @@
             unlockAudio();
             document.getElementById('setupOverlay').classList.add('hidden');
             document.getElementById('clearModal').classList.add('hidden');
+            document.getElementById('hintRadarRing').classList.add('hidden');
 
             const world = WORLDS.find(w => w.id === state.worldId) || WORLDS[0];
             const diff = DIFFICULTIES[state.diffId] || DIFFICULTIES.normal;
@@ -513,7 +541,9 @@
 
             state.playerScores = [0, 0, 0, 0];
             state.isCleared = false;
+            state.hintCursor = 0;
             state.elapsedSec = 0;
+
             if (state.timerId) clearInterval(state.timerId);
             state.timerId = setInterval(() => {
                 if (!state.isCleared) {
@@ -525,10 +555,21 @@
             }, 1000);
             document.getElementById('timerLabel').textContent = '00:00';
 
+            // 操作ガイドは3.5秒後にフェードアウトしてマップを一切隠さない
+            const guide = document.getElementById('guideToast');
+            guide.classList.remove('opacity-0');
+            clearTimeout(state.guideTimer);
+            state.guideTimer = setTimeout(() => guide.classList.add('opacity-0'), 3800);
+
             buildCrowdScene(world, diff);
-            resetViewportToFit();
             renderTargetsBar();
             renderBattleScoreBar();
+
+            // ヘッダー・おだいバーの高さが確定した直後にビューポート全体フィットを実行！
+            requestAnimationFrame(() => {
+                resetViewportToFit();
+            });
+
             playSysClip('sagase_start');
         }
 
@@ -543,8 +584,61 @@
             renderSetupUI();
         }
 
+        function sampleSafePositions(specialCount, crowdCount, spriteScale) {
+            const minX = 115, maxX = 1805;
+            const minY = 110, maxY = 965;
+            // おだいポケモンの周囲クリアランス（他のポケモンが絶対に被らない距離）
+            const targetClearance = Math.round(92 * spriteScale);
+            const targetToTargetDist = 215;
+
+            const specialPts = [];
+            for (let i = 0; i < specialCount; i++) {
+                let placedPt = null;
+                for (let tries = 0; tries < 400; tries++) {
+                    const x = minX + Math.random() * (maxX - minX);
+                    const y = minY + Math.random() * (maxY - minY);
+                    const minD = tries < 220 ? targetToTargetDist : 140;
+                    if (specialPts.every(p => Math.hypot(p.x - x, p.y - y) >= minD)) {
+                        placedPt = { x, y };
+                        break;
+                    }
+                }
+                if (!placedPt) {
+                    placedPt = {
+                        x: minX + ((i + 0.5) / specialCount) * (maxX - minX),
+                        y: minY + 120 + (i % 3) * 260
+                    };
+                }
+                specialPts.push(placedPt);
+            }
+
+            // 群衆ポケモンはおだいポケモンから targetClearance 以上離し、群衆同士も適度に離す
+            const crowdPts = [];
+            const baseCrowdDist = Math.max(54, Math.round(72 * spriteScale));
+            for (let i = 0; i < crowdCount; i++) {
+                let pt = null;
+                for (let tries = 0; tries < 260; tries++) {
+                    const x = minX + Math.random() * (maxX - minX);
+                    const y = minY + Math.random() * (maxY - minY);
+
+                    // おだいポケモンとの重なりは絶対NG！
+                    const clearOfTargets = specialPts.every(tp => Math.hypot(tp.x - x, tp.y - y) >= targetClearance);
+                    if (!clearOfTargets) continue;
+
+                    const reqCrowdDist = tries < 120 ? baseCrowdDist : (tries < 200 ? baseCrowdDist * 0.78 : 42);
+                    const clearOfCrowd = crowdPts.every(cp => Math.hypot(cp.x - x, cp.y - y) >= reqCrowdDist);
+                    if (clearOfCrowd) {
+                        pt = { x, y };
+                        break;
+                    }
+                }
+                if (pt) crowdPts.push(pt);
+            }
+
+            return { specialPts, crowdPts };
+        }
+
         function buildCrowdScene(world, diff) {
-            // 1. おだいのポケモンを選ぶ（ワールドおすすめ＋全体人気からランダム選出）
             const favPool = shuffle(world.favTargets)
                 .map(dex => ALL_SPECIES.find(s => s.dexId === dex))
                 .filter(Boolean);
@@ -553,59 +647,19 @@
                 .slice(0, diff.targetCount);
 
             const targetDexSet = new Set(chosenTargets.map(t => t.dexId));
-
-            // 2. 色ちがいボーナス選出（通常おだいと被らない種族から）
             const chosenShinies = shuffle(SHINY_POOL.filter(sh => !targetDexSet.has(sh.dexId))).slice(0, diff.shinyCount);
             chosenShinies.forEach(sh => targetDexSet.add(sh.dexId));
 
-            // 3. ステージ上の均等ジッターグリッド座標生成 (1920 x 1080, 端マージン確保)
-            const total = diff.totalCount;
-            const aspect = 1920 / 1080;
-            const cols = Math.ceil(Math.sqrt(total * aspect));
-            const rows = Math.ceil(total / cols);
-            const marginX = 85;
-            const marginYTop = 85;
-            const marginYBot = 80;
-            const usableW = 1920 - marginX * 2;
-            const usableH = 1080 - marginYTop - marginYBot;
-            const cellW = usableW / cols;
-            const cellH = usableH / rows;
-
-            const allSlots = [];
-            for (let r = 0; r < rows; r++) {
-                for (let c = 0; c < cols; c++) {
-                    const cx = marginX + (c + 0.18 + Math.random() * 0.64) * cellW;
-                    const cy = marginYTop + (r + 0.18 + Math.random() * 0.64) * cellH;
-                    allSlots.push({ x: cx, y: cy, r, c });
-                }
-            }
-            const pickedSlots = shuffle(allSlots).slice(0, total);
-
-            // おだいポケモン同士が近すぎないスロットに割り当て
             const specialCount = chosenTargets.length + chosenShinies.length;
-            const specialSlots = [];
-            const restSlots = [];
-
-            for (const sl of pickedSlots) {
-                if (specialSlots.length < specialCount) {
-                    const tooClose = specialSlots.some(s2 => Math.hypot(s2.x - sl.x, s2.y - sl.y) < 220);
-                    if (!tooClose) specialSlots.push(sl);
-                    else restSlots.push(sl);
-                } else {
-                    restSlots.push(sl);
-                }
-            }
-            while (specialSlots.length < specialCount && restSlots.length > 0) {
-                specialSlots.push(restSlots.shift());
-            }
+            const crowdCount = Math.max(10, diff.totalCount - specialCount);
+            const { specialPts, crowdPts } = sampleSafePositions(specialCount, crowdCount, diff.spriteScale);
 
             const nonTargetPool = ALL_SPECIES.filter(s => !targetDexSet.has(s.dexId));
             const placed = [];
             state.targets = [];
 
-            // 通常おだい配置
             chosenTargets.forEach((sp, idx) => {
-                const sl = specialSlots[idx];
+                const sl = specialPts[idx];
                 const uid = `target_${idx}`;
                 const tObj = {
                     uid,
@@ -620,15 +674,14 @@
                     x: sl.x,
                     y: sl.y,
                     flip: Math.random() < 0.45,
-                    rot: (Math.random() - 0.5) * 12
+                    rot: (Math.random() - 0.5) * 10
                 };
                 state.targets.push(tObj);
                 placed.push(tObj);
             });
 
-            // 色ちがいボーナス配置
             chosenShinies.forEach((sh, idx) => {
-                const sl = specialSlots[chosenTargets.length + idx];
+                const sl = specialPts[chosenTargets.length + idx];
                 const uid = `shiny_${idx}`;
                 const sObj = {
                     uid,
@@ -643,13 +696,12 @@
                     x: sl.x,
                     y: sl.y,
                     flip: Math.random() < 0.5,
-                    rot: (Math.random() - 0.5) * 14
+                    rot: (Math.random() - 0.5) * 12
                 };
                 state.targets.push(sObj);
                 placed.push(sObj);
             });
 
-            // そっくりデコイを優先的にターゲット近くに混ぜつつ残りの群衆を配置！
             const decoyDexQueue = [];
             chosenTargets.forEach(t => {
                 const decs = SIMILAR_DECOYS[t.dexId] || [];
@@ -659,14 +711,13 @@
             });
 
             const shuffledCrowd = shuffle(nonTargetPool);
-            restSlots.forEach((sl, i) => {
+            crowdPts.forEach((sl, i) => {
                 let sp = null;
                 if (i < decoyDexQueue.length) {
                     sp = nonTargetPool.find(p => p.dexId === decoyDexQueue[i]);
                 }
-                if (!sp) {
-                    sp = shuffledCrowd[i % shuffledCrowd.length];
-                }
+                if (!sp) sp = shuffledCrowd[i % shuffledCrowd.length];
+
                 placed.push({
                     uid: `crowd_${i}`,
                     dexId: sp.dexId,
@@ -680,7 +731,7 @@
                     x: sl.x,
                     y: sl.y,
                     flip: Math.random() < 0.5,
-                    rot: (Math.random() - 0.5) * 16
+                    rot: (Math.random() - 0.5) * 14
                 });
             });
 
@@ -692,11 +743,11 @@
             const layer = document.getElementById('crowdLayer');
             const basePx = Math.round(86 * scaleMult);
 
-            // Y座標順で自然な前後重なり順にしつつ、お題ポケモンが完全に隠れないよう微調整
+            // おだいポケモンは z-index 2000番台にして、万が一透明余白が触れても絶対に手前に表示！
             layer.innerHTML = state.placedItems.map((item, idx) => {
-                const depthScale = 0.88 + (item.y / 1080) * 0.26;
+                const depthScale = 0.90 + (item.y / 1080) * 0.22;
                 const size = Math.round(basePx * depthScale);
-                const z = Math.round(item.y) + (item.isTarget ? 18 : 0);
+                const z = (item.isTarget ? 2000 : 100) + Math.round(item.y);
                 const flipStr = item.flip ? 'scaleX(-1)' : 'scaleX(1)';
                 const shinyCls = item.isShiny ? 'shiny-glint' : '';
 
@@ -708,7 +759,7 @@
                         <div class="w-full h-full poke-bob ${shinyCls}" style="animation-delay:${(idx % 10) * 0.25}s;">
                             <img src="../${item.spriteImg}" alt="${item.name}" draggable="false"
                                  style="transform: ${flipStr} rotate(${item.rot.toFixed(1)}deg);"
-                                 class="w-full h-full object-contain drop-shadow-[0_3px_5px_rgba(0,0,0,0.7)] pointer-events-none">
+                                 class="w-full h-full object-contain poke-sticker-img pointer-events-none">
                         </div>
                     </div>
                 `;
@@ -716,23 +767,23 @@
         }
 
         /* ==========================================================
-           5. おだいバー ＆ バトルスコアバー描画
+           5. おだいバー（全端末で折り返し完全表示・見切れゼロ！）
         ========================================================== */
         function renderTargetsBar() {
             const bar = document.getElementById('targetsBar');
             bar.innerHTML = state.targets.map(t => {
                 const cardCls = t.found
-                    ? 'bg-emerald-900/90 border-lime-300 opacity-80'
+                    ? 'bg-emerald-900/90 border-lime-300 opacity-75'
                     : (t.isShiny
-                        ? 'bg-gradient-to-b from-purple-800 to-amber-700 border-yellow-300 shadow-[0_0_12px_rgba(253,224,71,0.75)]'
-                        : 'bg-slate-900 border-yellow-400/85 hover:border-white');
+                        ? 'bg-gradient-to-r from-purple-800 to-amber-700 border-yellow-300 shadow-[0_0_10px_rgba(253,224,71,0.75)]'
+                        : 'bg-slate-900 border-yellow-400 hover:border-white shadow');
                 return `
-                    <button onclick="previewTargetCry('${t.uid}')" class="relative flex items-center gap-1.5 px-2 py-1 rounded-xl border-2 shrink-0 transition active:scale-95 ${cardCls}">
-                        <img src="../${t.spriteImg}" alt="${t.name}" class="w-8 h-8 sm:w-9 sm:h-9 object-contain">
+                    <button onclick="previewTargetCry('${t.uid}')" class="relative flex items-center gap-1 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-xl border-2 transition active:scale-95 ${cardCls}">
+                        <img src="../${t.spriteImg}" alt="${t.name}" class="w-6 h-6 sm:w-8 sm:h-8 object-contain poke-sticker-img shrink-0">
                         <div class="text-left leading-tight">
-                            <div class="text-[10px] sm:text-xs font-black ${t.isShiny ? 'text-yellow-200' : 'text-white'}">${t.name}</div>
-                            <div class="text-[9px] font-black ${t.found ? 'text-lime-300' : 'text-amber-300'}">
-                                ${t.found ? '✅ みつけた！' : '🔍 さがそう！'}
+                            <div class="text-[10px] sm:text-xs font-black ${t.isShiny ? 'text-yellow-200' : 'text-white'} whitespace-nowrap">${t.name}</div>
+                            <div class="text-[8.5px] sm:text-[10px] font-black ${t.found ? 'text-lime-300' : 'text-amber-300'} whitespace-nowrap">
+                                ${t.found ? '✅ みつけた！' : '🔍 さがそう'}
                             </div>
                         </div>
                     </button>
@@ -755,35 +806,39 @@
             bar.classList.remove('hidden');
             bar.classList.add('flex');
             bar.innerHTML = PLAYER_BADGES.slice(0, state.playerMode).map((p, idx) => `
-                <div class="flex items-center gap-1.5 px-3 py-0.5 rounded-full border border-white/40 text-xs sm:text-sm font-black shadow" style="background:${p.color}dd;">
-                    <img src="${p.avatar}" alt="" class="w-5 h-5 rounded-full object-cover border border-white">
+                <div class="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-white/40 text-[11px] sm:text-xs font-black shadow" style="background:${p.color}dd;">
+                    <img src="${p.avatar}" alt="" class="w-4 h-4 sm:w-5 sm:h-5 rounded-full object-cover border border-white">
                     <span>${p.label}：⭐×${state.playerScores[idx]}</span>
                 </div>
             `).join('');
         }
 
         /* ==========================================================
-           6. スムーズ ドラッグ＆ピンチ＆ボタン ズームビューポート制御
+           6. 画面全体100%表示保証 (Math.min) ＆ ピンチズーム・ドラッグ制御
         ========================================================== */
         const vp = document.getElementById('viewportContainer');
         const stage = document.getElementById('panoramaStage');
+
+        const activePointers = new Map();
         let isDragging = false;
         let dragStartX = 0, dragStartY = 0;
         let panStartX = 0, panStartY = 0;
         let movedDist = 0;
         let downTargetUid = null;
+        let pinchStartDist = 0;
+        let pinchStartZoom = 1.0;
 
         function computeBaseFitScale() {
-            const vw = vp.clientWidth || window.innerWidth;
-            const vh = vp.clientHeight || (window.innerHeight - 70);
-            // 画面全体を隙間なく気持ちよく見渡せる基準スケール（coverとcontainの中間）
-            return Math.max(vw / 1920, vh / 1080);
+            const vw = Math.max(200, vp.clientWidth || window.innerWidth);
+            const vh = Math.max(160, vp.clientHeight || (window.innerHeight - 110));
+            // Math.min（contain）にすることで、1.0x時に上下左右の端が1ミリも切れず全体が確実に見える！
+            return Math.min((vw - 8) / 1920, (vh - 8) / 1080);
         }
 
         function resetViewportToFit() {
             state.baseFitScale = computeBaseFitScale();
             state.zoom = 1.0;
-            const s = state.baseFitScale * state.zoom;
+            const s = state.baseFitScale;
             const vw = vp.clientWidth;
             const vh = vp.clientHeight;
             state.panX = (vw - 1920 * s) / 2;
@@ -798,22 +853,30 @@
             const s = state.baseFitScale * state.zoom;
             const scaledW = 1920 * s;
             const scaledH = 1080 * s;
+            // ズーム時は端のポケモンも画面中央寄りまで余裕をもって引き出せる余白を付与
+            const pad = state.zoom > 1.05 ? 72 : 0;
 
-            if (scaledW <= vw) state.panX = (vw - scaledW) / 2;
-            else state.panX = Math.min(0, Math.max(vw - scaledW, state.panX));
+            if (scaledW + pad * 2 <= vw) {
+                state.panX = (vw - scaledW) / 2;
+            } else {
+                state.panX = Math.min(pad, Math.max(vw - scaledW - pad, state.panX));
+            }
 
-            if (scaledH <= vh) state.panY = (vh - scaledH) / 2;
-            else state.panY = Math.min(0, Math.max(vh - scaledH, state.panY));
+            if (scaledH + pad * 2 <= vh) {
+                state.panY = (vh - scaledH) / 2;
+            } else {
+                state.panY = Math.min(pad, Math.max(vh - scaledH - pad, state.panY));
+            }
 
             stage.style.transform = `translate3d(${state.panX.toFixed(1)}px, ${state.panY.toFixed(1)}px, 0) scale(${s.toFixed(4)})`;
 
             const mmBox = document.getElementById('minimapBox');
-            if (state.zoom > 1.12) {
+            if (state.zoom > 1.15) {
                 mmBox.classList.remove('hidden');
-                const rx = Math.max(0, (-state.panX / scaledW) * 100);
-                const ry = Math.max(0, (-state.panY / scaledH) * 100);
-                const rw = Math.min(100, (vw / scaledW) * 100);
-                const rh = Math.min(100, (vh / scaledH) * 100);
+                const rx = Math.max(0, Math.min(100, (-state.panX / scaledW) * 100));
+                const ry = Math.max(0, Math.min(100, (-state.panY / scaledH) * 100));
+                const rw = Math.min(100 - rx, (vw / scaledW) * 100);
+                const rh = Math.min(100 - ry, (vh / scaledH) * 100);
                 const rect = document.getElementById('minimapRect');
                 rect.style.left = `${rx}%`;
                 rect.style.top = `${ry}%`;
@@ -834,7 +897,7 @@
             const worldX = (fx - state.panX) / oldS;
             const worldY = (fy - state.panY) / oldS;
 
-            state.zoom = Math.max(1.0, Math.min(3.0, newZoom));
+            state.zoom = Math.max(1.0, Math.min(3.2, newZoom));
             const newS = state.baseFitScale * state.zoom;
             state.panX = fx - worldX * newS;
             state.panY = fy - worldY * newS;
@@ -844,52 +907,102 @@
 
         function cycleZoomLevel() {
             playChime('tap');
-            const next = state.zoom < 1.4 ? 1.8 : (state.zoom < 2.3 ? 2.6 : 1.0);
-            setZoomCentered(next);
+            const next = state.zoom < 1.35 ? 1.7 : (state.zoom < 2.2 ? 2.5 : 1.0);
+            if (next === 1.0) resetViewportToFit();
+            else setZoomCentered(next);
         }
 
         function updateZoomBtnUI() {
-            document.getElementById('zoomBtnText').textContent = `${state.zoom.toFixed(1)}x`;
+            document.getElementById('zoomBtnText').textContent = `ズーム ${state.zoom.toFixed(1)}x`;
         }
 
+        // 画面回転・ヘッダー折り返し・アドレスバー伸縮すべてに自動追従！
+        if ('ResizeObserver' in window) {
+            const ro = new ResizeObserver(() => {
+                const prevBase = state.baseFitScale;
+                state.baseFitScale = computeBaseFitScale();
+                if (state.zoom <= 1.02 || Math.abs(state.baseFitScale - prevBase) > 0.001) {
+                    clampAndApplyTransform();
+                }
+            });
+            ro.observe(vp);
+        }
         window.addEventListener('resize', () => {
             state.baseFitScale = computeBaseFitScale();
             clampAndApplyTransform();
         });
 
-        // ポインタドラッグ ＆ タップ判定（パン操作とポケモンタップを完璧に両立！）
+        // マルチタッチ対応：1本指スライド＆タップ ＋ 2本指ピンチズーム！
         vp.addEventListener('pointerdown', (e) => {
             unlockAudio();
-            isDragging = true;
-            dragStartX = e.clientX;
-            dragStartY = e.clientY;
-            panStartX = state.panX;
-            panStartY = state.panY;
-            movedDist = 0;
-            const spNode = e.target.closest('.poke-sprite-btn');
-            downTargetUid = spNode ? spNode.getAttribute('data-uid') : null;
+            activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+            if (activePointers.size === 1) {
+                isDragging = true;
+                dragStartX = e.clientX;
+                dragStartY = e.clientY;
+                panStartX = state.panX;
+                panStartY = state.panY;
+                movedDist = 0;
+                const spNode = e.target.closest('.poke-sprite-btn');
+                downTargetUid = spNode ? spNode.getAttribute('data-uid') : null;
+            } else if (activePointers.size === 2) {
+                isDragging = false;
+                downTargetUid = null;
+                const pts = Array.from(activePointers.values());
+                pinchStartDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+                pinchStartZoom = state.zoom;
+            }
         });
 
         window.addEventListener('pointermove', (e) => {
-            if (!isDragging) return;
-            const dx = e.clientX - dragStartX;
-            const dy = e.clientY - dragStartY;
-            movedDist = Math.hypot(dx, dy);
-            if (movedDist > 6) {
-                state.panX = panStartX + dx;
-                state.panY = panStartY + dy;
-                clampAndApplyTransform();
+            if (!activePointers.has(e.pointerId)) return;
+            activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+            if (activePointers.size === 2 && pinchStartDist > 15) {
+                const pts = Array.from(activePointers.values());
+                const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+                const rect = vp.getBoundingClientRect();
+                const midX = (pts[0].x + pts[1].x) / 2 - rect.left;
+                const midY = (pts[0].y + pts[1].y) / 2 - rect.top;
+                setZoomCentered(pinchStartZoom * (dist / pinchStartDist), midX, midY);
+                return;
+            }
+
+            if (isDragging && activePointers.size === 1) {
+                const dx = e.clientX - dragStartX;
+                const dy = e.clientY - dragStartY;
+                movedDist = Math.hypot(dx, dy);
+                if (movedDist > 6) {
+                    // 1.0x全体表示中にドラッグしようとしたら自動で少しズームして探せるようにする親切設計
+                    if (state.zoom <= 1.01 && movedDist > 22) {
+                        const rect = vp.getBoundingClientRect();
+                        setZoomCentered(1.6, e.clientX - rect.left, e.clientY - rect.top);
+                        dragStartX = e.clientX;
+                        dragStartY = e.clientY;
+                        panStartX = state.panX;
+                        panStartY = state.panY;
+                    } else {
+                        state.panX = panStartX + dx;
+                        state.panY = panStartY + dy;
+                        clampAndApplyTransform();
+                    }
+                }
             }
         });
 
-        window.addEventListener('pointerup', () => {
-            if (!isDragging) return;
-            isDragging = false;
-            if (movedDist < 12 && downTargetUid) {
-                handlePokemonTapped(downTargetUid);
+        function onPointerEnd(e) {
+            activePointers.delete(e.pointerId);
+            if (isDragging && activePointers.size === 0) {
+                isDragging = false;
+                if (movedDist < 14 && downTargetUid) {
+                    handlePokemonTapped(downTargetUid);
+                }
+                downTargetUid = null;
             }
-            downTargetUid = null;
-        });
+        }
+        window.addEventListener('pointerup', onPointerEnd);
+        window.addEventListener('pointercancel', onPointerEnd);
 
         vp.addEventListener('wheel', (e) => {
             e.preventDefault();
@@ -899,13 +1012,13 @@
         }, { passive: false });
 
         /* ==========================================================
-           7. ポケモンタップ判定・吹き出し・ロトムのヒントレーダー
+           7. ポケモンタップ判定・吹き出し・ロトムの順番ヒントレーダー
         ========================================================== */
         function showSpeechBubble(x, y, text, isHighlight = false) {
             const layer = document.getElementById('speechLayer');
             const el = document.createElement('div');
-            el.style.left = `${Math.min(1760, Math.max(120, x))}px`;
-            el.style.top = `${Math.max(45, y - 56)}px`;
+            el.style.left = `${Math.min(1760, Math.max(160, x))}px`;
+            el.style.top = `${Math.max(65, y - 56)}px`;
             el.className = `absolute -translate-x-1/2 -translate-y-full px-3 py-1 rounded-2xl font-black text-sm sm:text-base whitespace-nowrap shadow-xl border-2 ${
                 isHighlight ? 'bg-yellow-300 text-black border-white scale-110' : 'bg-slate-900/95 text-white border-emerald-400'
             }`;
@@ -919,7 +1032,7 @@
             b.textContent = msg;
             b.classList.remove('hidden');
             clearTimeout(b._t);
-            b._t = setTimeout(() => b.classList.add('hidden'), 2200);
+            b._t = setTimeout(() => b.classList.add('hidden'), 2400);
         }
 
         function handlePokemonTapped(uid) {
@@ -957,7 +1070,6 @@
                 playCryOrVoice(item, false);
                 showSpeechBubble(item.x, item.y, `✨ もう みつけた ${item.name} だよ♪`, true);
             } else {
-                // 群衆のポケモンをタッチしたときも本物の鳴き声＆名前吹き出し！
                 if (node) {
                     node.classList.remove('poke-wiggle');
                     void node.offsetWidth;
@@ -994,19 +1106,18 @@
         function triggerRotomHint() {
             const unfound = state.targets.filter(t => !t.found);
             if (unfound.length === 0) return;
-            const target = unfound[0];
+            const target = unfound[state.hintCursor % unfound.length];
+            state.hintCursor++;
 
             playChime('tap');
             playCryOrVoice(target, false);
 
-            // 1.8xにズームしつつターゲット付近へスムーズパン
             state.zoom = Math.max(state.zoom, 1.8);
             const s = state.baseFitScale * state.zoom;
             const vw = vp.clientWidth;
             const vh = vp.clientHeight;
-            // 少しだけランダムオフセットをつけて「探す楽しさ」も残す！
-            const jitterX = (Math.random() - 0.5) * 70;
-            const jitterY = (Math.random() - 0.5) * 70;
+            const jitterX = (Math.random() - 0.5) * 45;
+            const jitterY = (Math.random() - 0.5) * 45;
             const rx = Math.min(1800, Math.max(120, target.x + jitterX));
             const ry = Math.min(960, Math.max(120, target.y + jitterY));
 
@@ -1020,7 +1131,15 @@
             ring.style.top = `${ry}px`;
             ring.classList.remove('hidden');
 
-            showBanner(`💡 ロトムヒント：きいろい わっかの なかに『${target.name}』が いるロト！`);
+            // 対象のポケモン自体もプルプル揺らしてあげて子どもが発見しやすくする！
+            const tNode = document.getElementById(`poke-node-${target.uid}`);
+            if (tNode) {
+                tNode.classList.remove('poke-wiggle');
+                void tNode.offsetWidth;
+                tNode.classList.add('poke-wiggle');
+            }
+
+            showBanner(`💡 ヒント：きいろい わっかの なかに『${target.name}』が いるロト！`);
             clearTimeout(state.hintTimeout);
             state.hintTimeout = setTimeout(() => ring.classList.add('hidden'), 4500);
         }
@@ -1048,7 +1167,7 @@
 
             document.getElementById('clearFoundGallery').innerHTML = state.targets.map(t => `
                 <button onclick="previewTargetCry('${t.uid}')" class="flex flex-col items-center bg-slate-800 border border-yellow-400/60 rounded-2xl p-2 w-20 active:scale-95">
-                    <img src="../${t.spriteImg}" alt="${t.name}" class="w-12 h-12 object-contain">
+                    <img src="../${t.spriteImg}" alt="${t.name}" class="w-12 h-12 object-contain poke-sticker-img">
                     <span class="text-[10px] font-black text-white truncate w-full text-center mt-0.5">${t.name}</span>
                 </button>
             `).join('');
