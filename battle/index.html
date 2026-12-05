@@ -171,7 +171,7 @@
                     <span>🏠</span><span>ゲーム いちらんへ</span>
                 </a>
                 <div class="hidden sm:inline-flex items-center gap-1.5 bg-gradient-to-r from-red-600 via-amber-500 to-yellow-400 text-black font-black text-xs px-4 py-1 rounded-full border-2 border-white shadow">
-                    <span>⚔️ ポケモン 280ひき ＆ ぜん718わざ バトル！</span>
+                    <span>⚔️ ポケモン 280ひき ＆ えりすぐり10わざ バトル！</span>
                 </div>
                 <div class="flex items-center gap-2">
                     <button onclick="toggleGameFullscreen()" data-fs-mode="kana" class="fs-toggle-btn px-3 py-1.5 rounded-2xl bg-sky-900/95 border-2 border-sky-300 text-sky-100 font-black text-xs sm:text-sm flex items-center gap-1.5 active:scale-95">
@@ -293,7 +293,7 @@
                     <div class="flex items-center gap-1 min-w-0">
                         <span class="bg-red-600 text-white text-[9px] sm:text-[11px] font-black px-1.5 py-0.2 rounded shrink-0">1P</span>
                         <span id="p1ActiveName" class="text-xs sm:text-base font-black text-white truncate">ピカチュウ</span>
-                        <span id="p1TypeBadge" class="hidden sm:inline-block text-[9px] font-black bg-slate-800 text-yellow-200 border border-yellow-400/50 px-1.5 rounded-full shrink-0">⚡でんき</span>
+                        <span id="p1TypeBadge" class="inline-block text-[8.5px] sm:text-[9.5px] font-black bg-slate-800 text-yellow-200 border border-yellow-400/50 px-1.5 rounded-full shrink-0">⚡でんき</span>
                         <span id="p1StatusPill" class="hidden text-[9px] font-black px-1.5 rounded-full shrink-0"></span>
                     </div>
                     <div id="p1PartyBalls" class="flex items-center gap-0.5 shrink-0"></div>
@@ -323,7 +323,7 @@
                     <div class="flex items-center gap-1 min-w-0">
                         <span id="p2OwnerTag" class="bg-sky-500 text-black text-[9px] sm:text-[11px] font-black px-1.5 py-0.2 rounded shrink-0">CPU</span>
                         <span id="p2ActiveName" class="text-xs sm:text-base font-black text-white truncate">ミュウツー</span>
-                        <span id="p2TypeBadge" class="hidden sm:inline-block text-[9px] font-black bg-slate-800 text-cyan-200 border border-cyan-400/50 px-1.5 rounded-full shrink-0">🔮エスパー</span>
+                        <span id="p2TypeBadge" class="inline-block text-[8.5px] sm:text-[9.5px] font-black bg-slate-800 text-cyan-200 border border-cyan-400/50 px-1.5 rounded-full shrink-0">🔮エスパー</span>
                         <span id="p2StatusPill" class="hidden text-[9px] font-black px-1.5 rounded-full shrink-0"></span>
                     </div>
                     <div id="p2PartyBalls" class="flex items-center gap-0.5 shrink-0"></div>
@@ -395,7 +395,7 @@
                 </div>
                 <div class="flex items-center gap-1.5 ml-auto shrink-0">
                     <button id="allMovesBtn" onclick="openBattleAllMovesModal()" class="px-3 py-1 rounded-xl bg-gradient-to-r from-amber-300 via-yellow-300 to-orange-400 text-black border-2 border-white text-xs sm:text-sm font-black shadow-[0_0_16px_rgba(250,204,21,0.75)] hover:brightness-110 active:scale-95 inline-flex items-center gap-1">
-                        <span>📖</span><span id="allMovesBtnLabel">すべての わざ (110こ)</span>
+                        <span>📖</span><span id="allMovesBtnLabel">すべての わざ (10こ)</span>
                     </button>
                     <button id="switchPokemonBtn" onclick="openSwitchModal(false)" class="hidden px-2.5 sm:px-3 py-1 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-500 text-black border-2 border-white text-xs sm:text-sm font-black shadow active:scale-95 items-center gap-1">
                         <span>🔄</span><span>こうたい</span>
@@ -409,19 +409,21 @@
     </footer>
 
     <!-- ==========================================================
-         モーダル①：📖 1匹ごとの「すべてのわざ」網羅選択モーダル
-         （バトル中の即発動 ＆ ドラフト中の事前わざカスタマイズ両対応！）
+         モーダル①：📖 1匹ごとの「すべてのわざ（最大10こ）」選択モーダル
     =========================================================== -->
     <div id="allMovesModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
-        <div class="bg-slate-950 border-4 border-yellow-400 rounded-3xl p-3 sm:p-5 max-w-5xl w-full h-[90%] flex flex-col justify-between gap-2 shadow-[0_0_60px_rgba(250,204,21,0.55)]">
+        <div class="bg-slate-950 border-4 border-yellow-400 rounded-3xl p-3 sm:p-5 max-w-4xl w-full max-h-[92%] flex flex-col justify-between gap-2.5 shadow-[0_0_60px_rgba(250,204,21,0.55)]">
             <!-- ヘッダー -->
             <div class="flex items-center justify-between gap-2 shrink-0">
-                <div class="flex items-center gap-2 min-w-0">
+                <div class="flex items-center gap-2.5 min-w-0">
                     <img id="modalPokeSprite" src="../assets/sprites/dex_25.webp" alt="" class="w-10 h-10 sm:w-12 sm:h-12 object-contain shrink-0">
                     <div class="min-w-0">
-                        <h3 id="modalPokeMovesTitle" class="text-sm sm:text-xl font-black text-yellow-300 truncate">
-                            📖 ピカチュウ の すべての わざ（110こ）
-                        </h3>
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                            <h3 id="modalPokeMovesTitle" class="text-sm sm:text-xl font-black text-yellow-300 truncate">
+                                📖 ピカチュウ の わざ（10こ）
+                            </h3>
+                            <div id="modalPokeTypeBadges" class="flex items-center gap-1"></div>
+                        </div>
                         <p id="modalPokeMovesSub" class="text-[10px] sm:text-xs font-bold text-sky-200 truncate">
                             つかいたい わざを タッチすると そのまま こうげきするよ！（⭐で よくつかう4わくに とうろく！）
                         </p>
@@ -432,30 +434,24 @@
                 </button>
             </div>
 
-            <!-- フィルタタブ ＆ わざ名検索 -->
-            <div class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-1.5 shrink-0">
-                <div id="moveFilterTabs" class="flex items-center gap-1 overflow-x-auto py-0.5 flex-1 min-w-0"></div>
-                <div class="relative w-full sm:w-52 shrink-0">
-                    <input id="moveSearchInput" type="text" oninput="onMoveSearchInput(this.value)" placeholder="🔍 わざの なまえで さがす" class="w-full bg-slate-900 border-2 border-amber-400/70 rounded-xl pl-2.5 pr-7 py-1 text-xs font-black text-white placeholder-slate-400 outline-none focus:border-yellow-300">
-                    <button id="moveSearchClearBtn" onclick="clearMoveSearch()" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-xs text-slate-400 hover:text-white">✖</button>
-                </div>
-            </div>
-
-            <!-- わざ一覧スクロールグリッド -->
-            <div id="allMovesCatalogGrid" class="flex-1 min-h-0 overflow-y-auto pr-1 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 content-start"></div>
+            <!-- わざ一覧グリッド（最大10個がひと目で見渡せる2列レイアウト！） -->
+            <div id="allMovesCatalogGrid" class="flex-1 min-h-0 overflow-y-auto pr-1 grid grid-cols-1 sm:grid-cols-2 gap-2 content-start"></div>
         </div>
     </div>
 
-    <!-- モーダル②：🔄 ポケモン交代モーダル -->
-    <div id="switchModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-slate-900 border-4 border-emerald-400 rounded-3xl p-4 sm:p-6 max-w-2xl w-full space-y-3 shadow-2xl">
-            <div class="flex items-center justify-between">
+    <!-- モーダル②：🔄 ポケモン交代モーダル（属性バッジ＆相手属性つき！） -->
+    <div id="switchModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+        <div class="bg-slate-900 border-4 border-emerald-400 rounded-3xl p-4 sm:p-6 max-w-3xl w-full max-h-[92%] flex flex-col gap-3 shadow-2xl">
+            <div class="flex items-center justify-between gap-2 shrink-0">
                 <h3 id="switchModalTitle" class="text-base sm:text-2xl font-black text-emerald-300">🔄 つぎに だす ポケモンを えらぼう！</h3>
-                <button id="switchCancelBtn" onclick="closeSwitchModal()" class="px-3 py-1 rounded-xl bg-slate-800 border border-slate-600 text-slate-200 text-xs sm:text-sm font-black">
+                <button id="switchCancelBtn" onclick="closeSwitchModal()" class="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-500 text-slate-100 text-xs sm:text-sm font-black shrink-0">
                     ✖ もどる
                 </button>
             </div>
-            <div id="switchListGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+            <!-- いまの相手ポケモンの属性案内バー -->
+            <div id="switchOpponentBanner" class="bg-slate-950/90 border border-sky-400/50 rounded-2xl px-3 py-2 flex items-center justify-between flex-wrap gap-2 shrink-0"></div>
+            <!-- 控えポケモン一覧（属性バッジ付き！） -->
+            <div id="switchListGrid" class="flex-1 min-h-0 overflow-y-auto pr-1 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 content-start"></div>
         </div>
     </div>
 
@@ -1021,11 +1017,12 @@
                 const pid = arr[idx];
                 const poke = ROSTER.find(p => p.id === pid);
                 if (poke) {
+                    const typeEmojis = poke.types.map(t => (TYPES[t] || TYPES.normal).emoji).join('');
                     return `
                         <div class="flex items-center gap-1 bg-slate-800 border-2 border-yellow-300 rounded-xl pl-1.5 pr-1 py-0.5">
                             <img src="../${poke.spriteImg}" alt="${poke.name}" class="w-7 h-7 sm:w-8 sm:h-8 object-contain">
                             <div class="text-left leading-tight">
-                                <div class="text-[10px] sm:text-xs font-black text-white">${poke.name}</div>
+                                <div class="text-[10px] sm:text-xs font-black text-white">${typeEmojis}${poke.name}</div>
                                 <button onclick="openDraftMovesModal(${poke.id})" class="text-[9px] font-black text-amber-300 hover:text-yellow-200 underline">
                                     📖わざ(${poke.moves.length})
                                 </button>
@@ -1106,7 +1103,8 @@
                         <div class="relative aspect-square w-full overflow-hidden">
                             ${portraitHtml}
                             ${p.isLegend
-                                ? '<span class="absolute top-1 left-1 bg-gradient-to-r from-yellow-300 to-amber-500 text-black text-[8px] font-black px-1.5 py-0.2 rounded-full shadow">👑でんせつ</span>'
+                                ? `<span class="absolute top-1 left-1 bg-gradient-to-r from-yellow-300 to-amber-500 text-black text-[8px] font-black px-1.5 py-0.2 rounded-full shadow">👑でんせつ</span>
+                                   <span class="absolute bottom-1 left-1 bg-black/80 text-white text-[8px] font-bold px-1 rounded">${tm.label}</span>`
                                 : `<span class="absolute top-1 left-1 bg-black/75 text-white text-[8px] font-bold px-1.5 rounded">${tm.label}</span>`}
                             ${selected ? `<span class="absolute top-1 right-1 bg-red-600 text-white border border-white text-[9px] font-black px-1.5 py-0.2 rounded-full shadow">${selIdx + 1}ばん!</span>` : ''}
                             <span class="absolute bottom-1 right-1 bg-slate-950/85 text-sky-200 border border-sky-400/50 text-[8px] font-black px-1 rounded">わざ${p.moves.length}</span>
@@ -1448,17 +1446,20 @@
         }
 
         /* ==========================================================
-           9. 📖「すべてのわざ」網羅選択モーダル（バトル中＆ドラフト中対応）
+           9. 📖「すべてのわざ（最大10こ）」選択モーダル（バトル中＆ドラフト中対応）
         ========================================================== */
+        function renderTypeBadgesHtml(typeKeys, sizeCls = 'text-[9.5px] px-2 py-0.5') {
+            return (typeKeys || ['normal']).map(tk => {
+                const tm = TYPES[tk] || TYPES.normal;
+                return `<span style="background-color:${tm.color}" class="text-white ${sizeCls} font-black rounded-full border border-white/80 shadow-sm whitespace-nowrap">${tm.label}</span>`;
+            }).join('');
+        }
+
         function openBattleAllMovesModal() {
             if (state.busy) return;
             unlockAudio();
             playSfx('tap');
             state.modalMode = 'battle';
-            state.moveFilter = 'all';
-            state.moveSearch = '';
-            document.getElementById('moveSearchInput').value = '';
-            document.getElementById('moveSearchClearBtn').classList.add('hidden');
             document.getElementById('allMovesModal').classList.remove('hidden');
             renderAllMovesModalContent();
         }
@@ -1468,10 +1469,6 @@
             playSfx('tap');
             state.modalMode = 'draft';
             state.modalDraftPokeId = pokeId;
-            state.moveFilter = 'all';
-            state.moveSearch = '';
-            document.getElementById('moveSearchInput').value = '';
-            document.getElementById('moveSearchClearBtn').classList.add('hidden');
             document.getElementById('allMovesModal').classList.remove('hidden');
             renderAllMovesModalContent();
         }
@@ -1481,25 +1478,6 @@
             document.getElementById('allMovesModal').classList.add('hidden');
             if (state.modalMode === 'battle') renderCommandDeck();
             else renderDraftScreen();
-        }
-
-        function setMoveCatalogFilter(f) {
-            playSfx('tap');
-            state.moveFilter = f;
-            renderAllMovesModalContent();
-        }
-
-        function onMoveSearchInput(val) {
-            state.moveSearch = val;
-            document.getElementById('moveSearchClearBtn').classList.toggle('hidden', !val);
-            renderAllMovesModalContent();
-        }
-
-        function clearMoveSearch() {
-            state.moveSearch = '';
-            document.getElementById('moveSearchInput').value = '';
-            document.getElementById('moveSearchClearBtn').classList.add('hidden');
-            renderAllMovesModalContent();
         }
 
         function togglePinQuickMove(mid, ev) {
@@ -1529,7 +1507,6 @@
                 togglePinQuickMove(mid, null);
                 return;
             }
-            // バトル中：選んだ技を先頭クイック枠にも記憶して即座に発動！！
             const fighter = state.turnSide === 1 ? getP1() : getP2();
             if (!fighter.quickMoveIds.includes(mid)) {
                 if (fighter.quickMoveIds.length >= 4) fighter.quickMoveIds.pop();
@@ -1541,9 +1518,9 @@
 
         function renderAllMovesModalContent() {
             let pokeName = '';
+            let pokeTypes = ['normal'];
             let spriteSrc = '';
             let allIds = [];
-            let lvlCount = 0;
             let quickIds = [];
             let attacker = null;
             let defender = null;
@@ -1553,67 +1530,30 @@
                 attacker = isP1 ? getP1() : getP2();
                 defender = isP1 ? getP2() : getP1();
                 pokeName = attacker.displayName;
+                pokeTypes = attacker.displayTypes;
                 spriteSrc = attacker.displaySprite;
                 allIds = attacker.allMoveIds;
-                lvlCount = attacker.levelMoveCount;
                 quickIds = attacker.quickMoveIds;
                 document.getElementById('modalPokeMovesSub').textContent =
-                    'つかいたい わざを タッチすると そのまま こうげきするよ！（⭐で よくつかうわくに ピンどめ！）';
+                    'つかいたい わざを タッチすると そのまま こうげきするよ！（⭐で よくつかう4わくに ピンどめ！）';
             } else {
                 const poke = ROSTER.find(p => p.id === state.modalDraftPokeId) || ROSTER[0];
                 pokeName = poke.name;
+                pokeTypes = poke.types;
                 spriteSrc = poke.spriteImg;
                 allIds = poke.moves;
-                lvlCount = poke.levelMoveCount;
                 quickIds = getDraftCustomMoves(state.draftingSide, poke);
                 document.getElementById('modalPokeMovesSub').textContent =
-                    'おぼえる すべての わざ いちらん！ タッチすると よくつかう 4わくに いれられるよ！';
+                    'えりすぐりの わざ いちらん！ タッチすると よくつかう 4わくに いれられるよ！';
             }
 
             document.getElementById('modalPokeSprite').src = `../${spriteSrc}`;
             document.getElementById('modalPokeMovesTitle').textContent =
-                `📖 ${pokeName} の すべての わざ（ぜん ${allIds.length} こ）`;
-
-            const filterDefs = [
-                { id: 'all',    lbl: `🌟 ぜんぶ (${allIds.length})` },
-                { id: 'level',  lbl: `⭐ おすすめ・きほん (${Math.min(allIds.length, Math.max(4, lvlCount))})` },
-                { id: 'atk',    lbl: '💥 こうげきわざ' },
-                { id: 'heavy',  lbl: '🔥 おおわざ' },
-                { id: 'sure',   lbl: '🎯 ひっちゅう・あてやすい' },
-                { id: 'status', lbl: '✨ へんか・かいふく' }
-            ];
-            document.getElementById('moveFilterTabs').innerHTML = filterDefs.map(f => {
-                const active = state.moveFilter === f.id;
-                return `
-                    <button onclick="setMoveCatalogFilter('${f.id}')" class="px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-black border-2 whitespace-nowrap transition active:scale-95 ${
-                        active ? 'bg-yellow-300 text-black border-white shadow' : 'bg-slate-900 text-slate-300 border-slate-700'
-                    }">${f.lbl}</button>
-                `;
-            }).join('');
-
-            const levelSet = new Set(allIds.slice(0, Math.max(4, lvlCount)));
-            const filteredIds = allIds.filter(mid => {
-                const m = unpackMove(mid);
-                if (state.moveFilter === 'level' && !levelSet.has(mid)) return false;
-                if (state.moveFilter === 'atk' && m.cat === 'T') return false;
-                if (state.moveFilter === 'heavy' && !(m.power >= 85 || m.effect === 'ohko')) return false;
-                if (state.moveFilter === 'sure' && !(m.baseAcc === null || m.baseAcc >= 92)) return false;
-                if (state.moveFilter === 'status' && m.cat !== 'T') return false;
-                if (state.moveSearch && !matchesKanaQuery(m.name, state.moveSearch)) return false;
-                return true;
-            });
+                `📖 ${pokeName} の わざ（ぜん ${allIds.length} こ）`;
+            document.getElementById('modalPokeTypeBadges').innerHTML = renderTypeBadgesHtml(pokeTypes);
 
             const gridEl = document.getElementById('allMovesCatalogGrid');
-            if (filteredIds.length === 0) {
-                gridEl.innerHTML = `
-                    <div class="col-span-full py-10 text-center text-sm font-black text-slate-300">
-                        🔍 あてはまる わざが みつからなかったよ！ タブを「🌟ぜんぶ」にしてみてね！
-                    </div>
-                `;
-                return;
-            }
-
-            gridEl.innerHTML = filteredIds.map(mid => {
+            gridEl.innerHTML = allIds.map(mid => {
                 const m = unpackMove(mid);
                 const tm = TYPES[m.typeKey] || TYPES.normal;
                 const isPinned = quickIds.includes(mid);
@@ -1646,7 +1586,7 @@
                                 <span class="text-sm sm:text-base font-black truncate">${tm.emoji} ${m.name}</span>
                             </div>
                             <div class="flex items-center gap-1 shrink-0">
-                                <span class="bg-black/55 text-white text-[9px] font-bold px-1.5 py-0.2 rounded-full">${tm.label}</span>
+                                <span style="background-color:${tm.color}" class="text-white text-[9px] font-black px-1.5 py-0.2 rounded-full border border-white/60">${tm.label}</span>
                                 <button onclick="togglePinQuickMove(${mid}, event)" class="w-6 h-6 rounded-full ${isPinned ? 'bg-yellow-300 text-black' : 'bg-black/50 text-white/70'} text-xs font-black flex items-center justify-center border border-white/50" title="よくつかう4わくに ピンどめ">
                                     ⭐
                                 </button>
@@ -2231,30 +2171,59 @@
         }
 
         /* ==========================================================
-           11. 🔄 ポケモン交代モーダル
+           11. 🔄 ポケモン交代モーダル（属性バッジ＆相手属性相性つき！）
         ========================================================== */
         function openSwitchModal(isForced = false) {
             const side = isForced ? state.forcedSwitchSide : state.turnSide;
             const isP1 = side === 1;
             const team = isP1 ? state.p1Team : state.p2Team;
             const curIdx = isP1 ? state.p1Idx : state.p2Idx;
+            const opponent = isP1 ? getP2() : getP1();
 
             document.getElementById('switchModalTitle').textContent = `🔄 ${isP1 ? '1P' : '2P'} つぎに だす ポケモンを タッチ！`;
             document.getElementById('switchCancelBtn').classList.toggle('hidden', isForced);
+
+            // いまの相手ポケモンの名前と属性を大きく表示！
+            document.getElementById('switchOpponentBanner').innerHTML = `
+                <div class="flex items-center gap-2">
+                    <img src="../${opponent.displaySprite}" alt="${opponent.displayName}" class="w-8 h-8 object-contain">
+                    <span class="text-xs sm:text-sm font-black text-sky-200">🎯 いまの あいて：<span class="text-white">${opponent.displayName}</span></span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <span class="text-[10px] font-bold text-slate-300">あいての タイプ：</span>
+                    ${renderTypeBadgesHtml(opponent.displayTypes, 'text-[10px] sm:text-xs px-2.5 py-0.5')}
+                </div>
+            `;
 
             document.getElementById('switchListGrid').innerHTML = team.map((m, idx) => {
                 const isCur = idx === curIdx;
                 const disabled = m.fainted || isCur;
                 const pct = Math.max(0, Math.round((m.hp / m.maxHp) * 100));
+
+                // この控えポケモンの属性（タイプ）が相手にばつぐんを取れるかチェック！
+                const hasTypeAdvantage = !m.fainted && m.displayTypes.some(tk => getTypeEffectiveness(tk, opponent.displayTypes) > 1.1);
+                const advBadge = hasTypeAdvantage
+                    ? `<span class="bg-yellow-300 text-black text-[9px] font-black px-1.5 py-0.2 rounded-full animate-pulse">💥あいてに ばつぐん!</span>`
+                    : '';
+
                 return `
                     <button onclick="selectSwitchPokemon(${side}, ${idx})" ${disabled ? 'disabled' : ''} class="p-3 rounded-2xl border-2 text-left flex items-center gap-2.5 transition ${
-                        disabled ? 'bg-slate-800/60 border-slate-700 opacity-45' : 'bg-slate-800 hover:bg-slate-700 border-emerald-400 active:scale-95 shadow-lg'
+                        disabled ? 'bg-slate-800/60 border-slate-700 opacity-45' : (hasTypeAdvantage ? 'bg-slate-800 hover:bg-slate-700 border-yellow-300 ring-1 ring-yellow-300/60 active:scale-95 shadow-lg' : 'bg-slate-800 hover:bg-slate-700 border-emerald-400 active:scale-95 shadow-lg')
                     }">
-                        <img src="../${m.displaySprite}" alt="${m.displayName}" class="w-12 h-12 object-contain">
-                        <div class="min-w-0 flex-1">
-                            <div class="text-xs sm:text-sm font-black text-white truncate">${m.displayName}</div>
-                            <div class="text-[10px] font-bold text-yellow-300">HP ${m.hp}/${m.maxHp} ${m.fainted ? '（おやすみ）' : (isCur ? '（バトルちゅう）' : '')}</div>
-                            <div class="w-full h-2 bg-slate-950 rounded-full overflow-hidden mt-1">
+                        <img src="../${m.displaySprite}" alt="${m.displayName}" class="w-12 h-12 sm:w-14 sm:h-14 object-contain shrink-0">
+                        <div class="min-w-0 flex-1 space-y-1">
+                            <div class="flex items-center justify-between gap-1">
+                                <span class="text-xs sm:text-sm font-black text-white truncate">${m.displayName}</span>
+                                ${advBadge}
+                            </div>
+                            <!-- 何属性かがひと目でわかるカラー属性バッジ！ -->
+                            <div class="switch-type-badges flex items-center gap-1 flex-wrap">
+                                ${renderTypeBadgesHtml(m.displayTypes, 'text-[9.5px] sm:text-[10.5px] px-2 py-0.5')}
+                            </div>
+                            <div class="text-[10px] font-bold text-yellow-300">
+                                HP ${m.hp}/${m.maxHp} ${m.fainted ? '（おやすみ）' : (isCur ? '（バトルちゅう）' : '')}
+                            </div>
+                            <div class="w-full h-2 bg-slate-950 rounded-full overflow-hidden">
                                 <div class="h-full bg-emerald-400" style="width:${pct}%"></div>
                             </div>
                         </div>

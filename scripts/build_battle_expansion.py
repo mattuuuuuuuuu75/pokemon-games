@@ -426,6 +426,29 @@ def main():
     for mid, rec in raw_moves.items():
         name_to_mid.setdefault(rec[0], mid)
 
+    # Extra iconic signature moves for newly added Legendaries & Starters
+    EXTRA_SIG_BY_DEX = {
+        144: "れいとうビーム", 145: "かみなり", 146: "だいもんじ",
+        154: "ハードプラント", 157: "ふんか", 160: "ハイドロカノン",
+        243: "かみなり", 244: "せいなるほのお", 251: "リーフストーム",
+        254: "リーフブレード", 257: "ブレイズキック", 260: "だくりゅう",
+        380: "ミストボール", 381: "ラスターパージ", 382: "こんげんのはどう", 383: "だんがいのつるぎ", 386: "サイコブースト",
+        389: "ウッドハンマー", 392: "フレアドライブ", 395: "ハイドロカノン",
+        485: "マグマストーム", 486: "にぎりつぶす", 488: "みかづきのいのり", 491: "ダークホール", 492: "シードフレア", 494: "Vジェネレート",
+        497: "リーフストーム", 500: "フレアドライブ", 503: "シェルブレード",
+        646: "こごえるせかい", 647: "しんぴのつるぎ", 648: "いにしえのうた", 649: "テクノバスター",
+        652: "ニードルガード", 655: "マジカルフレイム", 681: "キングシールド",
+        716: "ジオコントロール", 717: "デスウイング", 718: "グランドフォース", 719: "ダイヤストーム", 720: "いじげんホール", 721: "スチームバースト",
+        724: "かげぬい", 727: "DDラリアット", 730: "うたかたのアリア",
+        800: "フォトンゲイザー", 801: "フルールカノン", 802: "シャドースチール", 809: "ダブルパンツァー",
+        812: "ドラムアタック", 818: "ねらいうち", 893: "ジャングルヒール", 894: "サンダープリズン", 895: "ドラゴンエナジー", 898: "アストラルビット",
+        908: "トリックフラワー", 911: "フレアソング", 914: "アクアステップ",
+        964: "ジェットパンチ", 983: "ドゲザン", 998: "きょけんとつげき", 1000: "ゴールドラッシュ",
+        1002: "つららおとし", 1003: "カタストロフィ", 1004: "オーバーヒート", 1018: "エレクトロビーム", 1021: "じんらい", 1025: "じゃどくのくさり",
+    }
+    for d_id, m_nm in EXTRA_SIG_BY_DEX.items():
+        sig_move_name_by_dex.setdefault(d_id, unicodedata.normalize("NFKC", m_nm))
+
     # 4. Gather EVERY learnable move per target Pokemon from pokemon_moves.csv!
     target_set = set(ordered_dex)
     lvl_learn = defaultdict(dict)   # pid -> {mid: max_version_group_id}
@@ -508,35 +531,112 @@ def main():
 
         lvl_sorted = sorted(lvl_ids, key=move_appeal, reverse=True)
         oth_sorted = sorted(oth_ids, key=move_appeal, reverse=True)
-        all_mids = lvl_sorted + oth_sorted
+        full_pool = lvl_sorted + oth_sorted
 
-        # Fallback safety (e.g. if a species only has 1 move like Ditto `へんしん`)
-        if not all_mids:
-            all_mids = [33]  # たいあたり
+        if not full_pool:
+            full_pool = [33]  # たいあたり
 
-        # Pick 4 distinct, exciting default quick-moves from all_mids:
-        # Slot 1: Strongest / Signature STAB attack
-        # Slot 2: High-accuracy / Sure-hit / Priority reliable attack
-        # Slot 3: High-power risky / Secondary type / OHKO / Coverage attack
-        # Slot 4: Heal / Buff / Evasion / Iconic status move (or 4th distinct attack)
+        # ==================================================================
+        # Curate AT MOST 10 iconic, varied, kid-friendly moves per Pokemon!
+        # ==================================================================
+        MAX_MOVES_PER_POKEMON = 10
+        curated = []
+
+        def add_unique(mid):
+            if mid and mid in raw_moves and mid not in curated and len(curated) < MAX_MOVES_PER_POKEMON:
+                # Avoid duplicate move names just in case
+                nm_m = raw_moves[mid][0]
+                if all(raw_moves[x][0] != nm_m for x in curated):
+                    curated.append(mid)
+                    return True
+            return False
+
+        # 1) Signature move first!
+        if sig_mid and sig_mid in full_pool:
+            add_unique(sig_mid)
+
+        # Special iconic moves if naturally learned by level-up (へんしん / はねる / ゆびをふる)
+        for sp_id in (144, 150, 118):
+            if sp_id in lvl_ids:
+                add_unique(sp_id)
+
+        damaging_pool = [m for m in full_pool if raw_moves[m][2] in ("P", "S")]
+        status_pool = [m for m in full_pool if raw_moves[m][2] == "T"]
+
+        # 2) Ensure each of the Pokemon's own types (primary & secondary) has reliable + strong STAB moves
+        for t_own in types:
+            stab_atks = [m for m in damaging_pool if raw_moves[m][1] == t_own]
+            # Reliable / sure-hit / fast STAB
+            stab_rel = [m for m in stab_atks if raw_moves[m][4] is None or raw_moves[m][4] >= 92 or raw_moves[m][7] > 0]
+            if stab_rel:
+                add_unique(stab_rel[0])
+            # Strong classic STAB (power 75..100)
+            stab_mid = [m for m in stab_atks if 75 <= raw_moves[m][3] <= 105]
+            if stab_mid:
+                add_unique(stab_mid[0])
+            # Heavy / Ultimate STAB (power >= 100 or risky)
+            stab_big = sorted(
+                [m for m in stab_atks if raw_moves[m][3] >= 95 or raw_moves[m][6] == "ohko"],
+                key=lambda m: (raw_moves[m][3] if raw_moves[m][3] < 500 else 135),
+                reverse=True
+            )
+            if stab_big:
+                add_unique(stab_big[0])
+
+        # 3) Add 1 Sure-Hit move if available in learnset (🎯ひっちゅう for tactical anti-dodge play!)
+        sure_atks = [m for m in damaging_pool if raw_moves[m][4] is None]
+        if sure_atks:
+            add_unique(sure_atks[0])
+
+        # 4) Add 1 level-up OHKO move if this Pokemon famously learns one by level-up (e.g. Kyogre/Articuno ぜったいれいど, Groudon じわれ)
+        lvl_ohko = [m for m in lvl_sorted if raw_moves[m][6] == "ohko"]
+        if lvl_ohko and len(curated) < 8:
+            add_unique(lvl_ohko[0])
+
+        # 5) Add diverse off-type coverage attacks (distinct types so player has elemental variety!)
+        covered_types = {raw_moves[m][1] for m in curated if raw_moves[m][2] != "T"}
+        for m in damaging_pool:
+            if len(curated) >= 8:
+                break
+            mt = raw_moves[m][1]
+            if mt not in covered_types and raw_moves[m][3] >= 65:
+                if add_unique(m):
+                    covered_types.add(mt)
+
+        # 6) Add up to 2 tactical status moves (1 heal/protect + 1 buff/evade/status)
+        heal_or_prot = [m for m in status_pool if raw_moves[m][6] in ("heal", "protect")]
+        if heal_or_prot and len(curated) < MAX_MOVES_PER_POKEMON:
+            add_unique(heal_or_prot[0])
+
+        tactical_st = [m for m in status_pool if raw_moves[m][6] in ("atk_up", "evade_up", "focus_aim", "sleep", "paralyze", "def_up")]
+        if tactical_st and len(curated) < MAX_MOVES_PER_POKEMON:
+            add_unique(tactical_st[0])
+
+        # 7) Fill remaining slots up to MAX_MOVES_PER_POKEMON (10) from top-appeal moves
+        for m in full_pool:
+            if len(curated) >= MAX_MOVES_PER_POKEMON:
+                break
+            add_unique(m)
+
+        all_mids = curated[:MAX_MOVES_PER_POKEMON]
+
+        # Pick 4 distinct default quick-moves from the curated <=10 moves:
         defaults = []
-        damaging = [m for m in all_mids if raw_moves[m][2] in ("P", "S")]
-        status_ms = [m for m in all_mids if raw_moves[m][2] == "T"]
+        cur_damaging = [m for m in all_mids if raw_moves[m][2] in ("P", "S")]
+        cur_status = [m for m in all_mids if raw_moves[m][2] == "T"]
 
         if sig_mid and sig_mid in all_mids:
             defaults.append(sig_mid)
 
-        # Reliable/sure-hit/fast move
         reliable = [
-            m for m in damaging
+            m for m in cur_damaging
             if m not in defaults and (raw_moves[m][4] is None or raw_moves[m][4] >= 92 or raw_moves[m][7] > 0)
         ]
         if reliable:
             defaults.append(reliable[0])
 
-        # Big/heavy or coverage attack
         heavy = sorted(
-            [m for m in damaging if m not in defaults],
+            [m for m in cur_damaging if m not in defaults],
             key=lambda m: (raw_moves[m][1] in types, raw_moves[m][3] if raw_moves[m][3] < 500 else 125),
             reverse=True
         )
@@ -545,15 +645,13 @@ def main():
                 break
             defaults.append(hm)
 
-        # Tactical/status move (prefer heal, atk_up, evade_up, sleep, transform, metronome, splash)
         good_status = [
-            m for m in status_ms
+            m for m in cur_status
             if m not in defaults and raw_moves[m][6] in ("transform", "metronome", "heal", "atk_up", "evade_up", "protect", "sleep", "splash")
         ]
         if good_status and len(defaults) < 4:
             defaults.append(good_status[0])
 
-        # Fill remaining up to min(4, len(all_mids))
         for m in all_mids:
             if len(defaults) >= 4:
                 break
@@ -578,7 +676,7 @@ def main():
             "spriteImg": f"assets/sprites/dex_{dex_id}.webp",
             "crySrc": f"assets/audio/cries/dex_{dex_id}.mp3",
             "defaultMoves": defaults,
-            "levelMoveCount": len(lvl_sorted),
+            "levelMoveCount": len(all_mids),
             "moves": all_mids,
         })
 
