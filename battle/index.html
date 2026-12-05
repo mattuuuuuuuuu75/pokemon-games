@@ -42,10 +42,10 @@
 
         .poke-battle-sprite {
             filter:
-                drop-shadow(2px 0 0 rgba(255, 255, 255, 0.85))
-                drop-shadow(-2px 0 0 rgba(255, 255, 255, 0.85))
-                drop-shadow(0 2px 0 rgba(255, 255, 255, 0.85))
-                drop-shadow(0 -2px 0 rgba(255, 255, 255, 0.85))
+                drop-shadow(2px 0 0 rgba(255, 255, 255, 0.88))
+                drop-shadow(-2px 0 0 rgba(255, 255, 255, 0.88))
+                drop-shadow(0 2px 0 rgba(255, 255, 255, 0.88))
+                drop-shadow(0 -2px 0 rgba(255, 255, 255, 0.88))
                 drop-shadow(0 10px 14px rgba(0, 0, 0, 0.75));
         }
 
@@ -61,17 +61,40 @@
         .fighter-idle-right { animation: idleBreathRight 2.4s ease-in-out infinite; }
 
         @keyframes lungeRight {
-            0%   { transform: scaleX(-1) translateX(0) scale(1); }
-            45%  { transform: scaleX(-1) translateX(-55px) scale(1.18); }
-            100% { transform: scaleX(-1) translateX(0) scale(1); }
+            0%   { transform: translateX(0) scale(1); }
+            45%  { transform: translateX(55px) scale(1.16); }
+            100% { transform: translateX(0) scale(1); }
         }
         @keyframes lungeLeft {
             0%   { transform: translateX(0) scale(1); }
-            45%  { transform: translateX(-55px) scale(1.18); }
+            45%  { transform: translateX(-55px) scale(1.16); }
             100% { transform: translateX(0) scale(1); }
         }
         .attack-lunge-p1 { animation: lungeRight 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) !important; }
         .attack-lunge-p2 { animation: lungeLeft 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) !important; }
+
+        @keyframes dodgeStepLeft {
+            0%   { transform: translate(0, 0) scale(1); filter: brightness(1); }
+            28%  { transform: translate(-44px, -22px) rotate(-8deg) scale(1.05); filter: brightness(1.5) drop-shadow(18px 8px 0 rgba(125,211,252,0.55)); }
+            65%  { transform: translate(-32px, -12px) rotate(-4deg); filter: brightness(1.25); }
+            100% { transform: translate(0, 0) scale(1); filter: brightness(1); }
+        }
+        @keyframes dodgeStepRight {
+            0%   { transform: translate(0, 0) scale(1); filter: brightness(1); }
+            28%  { transform: translate(44px, -22px) rotate(8deg) scale(1.05); filter: brightness(1.5) drop-shadow(-18px 8px 0 rgba(125,211,252,0.55)); }
+            65%  { transform: translate(32px, -12px) rotate(4deg); filter: brightness(1.25); }
+            100% { transform: translate(0, 0) scale(1); filter: brightness(1); }
+        }
+        .fighter-dodge-p1 { animation: dodgeStepLeft 0.56s cubic-bezier(0.22, 1, 0.36, 1) !important; }
+        .fighter-dodge-p2 { animation: dodgeStepRight 0.56s cubic-bezier(0.22, 1, 0.36, 1) !important; }
+
+        @keyframes splashHop {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            25% { transform: translateY(-38px) rotate(-14deg); }
+            50% { transform: translateY(0) rotate(10deg); }
+            75% { transform: translateY(-26px) rotate(-10deg); }
+        }
+        .fighter-splash { animation: splashHop 0.72s ease-in-out !important; }
 
         @keyframes damageHitShake {
             0%, 100% { filter: brightness(1); transform: translateX(0); }
@@ -97,11 +120,11 @@
 
         @keyframes floatDamageUp {
             0%   { opacity: 0; transform: translate(-50%, 10px) scale(0.6); }
-            25%  { opacity: 1; transform: translate(-50%, -14px) scale(1.2); }
+            25%  { opacity: 1; transform: translate(-50%, -14px) scale(1.18); }
             80%  { opacity: 1; transform: translate(-50%, -34px) scale(1); }
             100% { opacity: 0; transform: translate(-50%, -48px) scale(0.9); }
         }
-        .dmg-popup { animation: floatDamageUp 1.15s ease-out forwards; }
+        .dmg-popup { animation: floatDamageUp 1.2s ease-out forwards; }
 
         @keyframes arenaShake {
             0%, 100% { transform: translate(0, 0); }
@@ -112,18 +135,17 @@
         }
         .arena-shake { animation: arenaShake 0.4s ease-out; }
 
-        @keyframes powerAura {
-            0%, 100% { box-shadow: 0 0 12px rgba(250, 204, 21, 0.7); }
-            50%      { box-shadow: 0 0 26px rgba(249, 115, 22, 1); }
-        }
-        .power-boost-pill { animation: powerAura 0.9s infinite; }
-
         .manga-burst {
             background: repeating-conic-gradient(
                 from 0deg,
                 rgba(250, 204, 21, 0.14) 0deg 3deg,
                 transparent 3deg 9deg
             );
+        }
+
+        input[type="text"] {
+            user-select: text;
+            -webkit-user-select: text;
         }
 
         ::-webkit-scrollbar { width: 6px; height: 6px; }
@@ -137,7 +159,7 @@
     <canvas id="confettiCanvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
 
     <!-- ==========================================================
-         オーバーレイ①：バトル ルール＆チーム編成画面
+         オーバーレイ①：バトル ルール＆280匹チーム編成画面
     =========================================================== -->
     <div id="setupOverlay" class="fixed inset-0 z-40 bg-gradient-to-br from-slate-950 via-red-950/90 to-indigo-950 flex flex-col justify-between p-2.5 sm:p-4 overflow-hidden">
         <div class="manga-burst fixed inset-0 pointer-events-none"></div>
@@ -149,7 +171,7 @@
                     <span>🏠</span><span>ゲーム いちらんへ</span>
                 </a>
                 <div class="hidden sm:inline-flex items-center gap-1.5 bg-gradient-to-r from-red-600 via-amber-500 to-yellow-400 text-black font-black text-xs px-4 py-1 rounded-full border-2 border-white shadow">
-                    <span>⚔️ ポケモン スタジアム バトル！</span>
+                    <span>⚔️ ポケモン 280ひき ＆ ぜん718わざ バトル！</span>
                 </div>
                 <div class="flex items-center gap-2">
                     <button onclick="toggleGameFullscreen()" data-fs-mode="kana" class="fs-toggle-btn px-3 py-1.5 rounded-2xl bg-sky-900/95 border-2 border-sky-300 text-sky-100 font-black text-xs sm:text-sm flex items-center gap-1.5 active:scale-95">
@@ -166,7 +188,7 @@
                     ⚔️ ポケモン ドはくりょく バトル！
                 </h1>
                 <p class="text-xs sm:text-sm font-bold text-amber-200 mt-0.5">
-                    でんせつの ポケモンも にんきポケモンも えらべる！ わざを えらんで あいての HPを ゼロに しよう！
+                    ぜん280ひき だいしゅうごう！ 1ひきずつの すべての わざを えらんで たたかおう！
                 </p>
             </div>
 
@@ -194,7 +216,7 @@
                 <div id="teamSizeRow" class="grid grid-cols-3 sm:grid-cols-6 gap-2"></div>
             </div>
 
-            <!-- 3. 出場できるポケモン（ぜんぶ or でんせつ限定） -->
+            <!-- 3. 出場できるポケモン（ぜん280匹 or でんせつ99匹） -->
             <div class="bg-slate-900/90 border-2 border-purple-400/70 rounded-2xl p-2.5 sm:p-3.5">
                 <div class="text-xs sm:text-sm font-black text-purple-300 mb-2">👑 ③ えらべる ポケモンの ルール</div>
                 <div id="rosterRuleRow" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
@@ -208,14 +230,14 @@
             </div>
         </div>
 
-        <!-- ステップB：ポケモン チーム編成画面 -->
-        <div id="setupStepDraft" class="hidden relative z-10 w-full h-full max-w-6xl mx-auto flex flex-col justify-between gap-2 overflow-hidden">
+        <!-- ステップB：ポケモン チーム編成画面（280匹対応） -->
+        <div id="setupStepDraft" class="hidden relative z-10 w-full h-full max-w-6xl mx-auto flex flex-col justify-between gap-1.5 sm:gap-2 overflow-hidden">
             <!-- 上段バー -->
             <div class="flex flex-wrap items-center justify-between gap-2 shrink-0">
                 <button onclick="backToRuleStep()" class="px-3 py-1.5 rounded-2xl bg-slate-800 hover:bg-slate-700 border-2 border-slate-500 text-slate-200 font-black text-xs sm:text-sm active:scale-95">
                     ◀ ルールに もどる
                 </button>
-                <div id="draftHeaderTitle" class="text-sm sm:text-2xl font-black text-yellow-300 text-outline text-center">
+                <div id="draftHeaderTitle" class="text-sm sm:text-xl font-black text-yellow-300 text-outline text-center">
                     🔴 1P の ポケモンを えらぼう！
                 </div>
                 <button id="draftNextOrStartBtn" onclick="confirmCurrentTeamDraft()" disabled class="px-5 py-2 rounded-2xl font-black text-xs sm:text-lg bg-slate-800 text-slate-500 border-2 border-slate-700 shrink-0">
@@ -224,8 +246,8 @@
             </div>
 
             <!-- 現在の選択スロット ＋ おまかせボタン -->
-            <div class="bg-slate-900/95 border-2 border-yellow-400/75 rounded-2xl p-2 flex flex-wrap items-center justify-between gap-2 shrink-0">
-                <div id="draftTeamSlots" class="flex items-center gap-1.5 sm:gap-2 flex-wrap flex-1"></div>
+            <div class="bg-slate-900/95 border-2 border-yellow-400/75 rounded-2xl p-1.5 sm:p-2 flex flex-wrap items-center justify-between gap-2 shrink-0">
+                <div id="draftTeamSlots" class="flex items-center gap-1.5 flex-wrap flex-1 min-w-0"></div>
                 <div class="flex items-center gap-1.5 shrink-0">
                     <button onclick="autoFillTeam(true)" class="px-2.5 py-1.5 rounded-xl bg-gradient-to-r from-purple-600 to-amber-500 text-white border border-yellow-200 text-[10px] sm:text-xs font-black shadow active:scale-95">
                         👑 でんせつおまかせ
@@ -239,28 +261,40 @@
                 </div>
             </div>
 
-            <!-- カテゴリ絞り込みタブ -->
-            <div id="draftCategoryTabs" class="flex items-center gap-1.5 overflow-x-auto py-0.5 shrink-0"></div>
+            <!-- カテゴリ絞り込み ＋ 検索 ＋ タイプ絞り込み -->
+            <div class="flex flex-wrap sm:flex-nowrap items-center gap-1.5 shrink-0">
+                <div id="draftCategoryTabs" class="flex items-center gap-1 overflow-x-auto py-0.5 flex-1 min-w-0"></div>
+                <div class="flex items-center gap-1.5 w-full sm:w-auto shrink-0">
+                    <select id="draftTypeSelect" onchange="onDraftTypeChange(this.value)" class="bg-slate-900 border-2 border-sky-400/70 rounded-xl px-2 py-1 text-xs font-black text-sky-200 outline-none">
+                        <option value="all">🌈 ぜんタイプ</option>
+                    </select>
+                    <div class="relative flex-1 sm:w-44">
+                        <input id="draftSearchInput" type="text" oninput="onDraftSearchInput(this.value)" placeholder="🔍 なまえ けんさく" class="w-full bg-slate-900 border-2 border-amber-400/70 rounded-xl pl-2.5 pr-7 py-1 text-xs font-black text-white placeholder-slate-400 outline-none focus:border-yellow-300">
+                        <button id="draftSearchClearBtn" onclick="clearDraftSearch()" class="hidden absolute right-1.5 top-1/2 -translate-y-1/2 text-xs text-slate-400 hover:text-white">✖</button>
+                    </div>
+                </div>
+            </div>
 
-            <!-- ポケモン一覧グリッド（スクロール可能） -->
-            <div id="draftPokemonGrid" class="flex-1 min-h-0 overflow-y-auto pr-1 grid grid-cols-3 sm:grid-cols-5 md:grid-cols-6 lg:grid-cols-8 gap-2"></div>
+            <!-- ポケモン一覧グリッド（スクロール可能・280匹） -->
+            <div id="draftPokemonGrid" class="flex-1 min-h-0 overflow-y-auto pr-1 grid grid-cols-3 sm:grid-cols-5 md:grid-cols-6 lg:grid-cols-8 gap-2 content-start"></div>
         </div>
     </div>
 
     <!-- ==========================================================
          メイン バトルスタジアム画面（100% 画面フィット）
     =========================================================== -->
-    <!-- 1. 上部：両チームのHPゲージ ＆ 控えモンスターボール表示 -->
+    <!-- 1. 上部：両チームのHPゲージ ＆ 状態バッジ ＆ 控えボール -->
     <header class="relative z-20 bg-gradient-to-r from-red-950/95 via-slate-950 to-blue-950/95 border-b-2 border-yellow-400 px-2 sm:px-3 py-1.5 shrink-0">
         <div class="max-w-6xl mx-auto flex items-center justify-between gap-2">
 
             <!-- 1P ステータス (左) -->
             <div class="flex-1 min-w-0 bg-slate-900/90 border-2 border-red-400 rounded-2xl p-1.5 sm:p-2 shadow-lg">
                 <div class="flex items-center justify-between gap-1 mb-1">
-                    <div class="flex items-center gap-1.5 min-w-0">
+                    <div class="flex items-center gap-1 min-w-0">
                         <span class="bg-red-600 text-white text-[9px] sm:text-[11px] font-black px-1.5 py-0.2 rounded shrink-0">1P</span>
                         <span id="p1ActiveName" class="text-xs sm:text-base font-black text-white truncate">ピカチュウ</span>
-                        <span id="p1TypeBadge" class="hidden sm:inline-block text-[9px] font-black bg-yellow-400 text-black px-1.5 rounded-full shrink-0">⚡でんき</span>
+                        <span id="p1TypeBadge" class="hidden sm:inline-block text-[9px] font-black bg-slate-800 text-yellow-200 border border-yellow-400/50 px-1.5 rounded-full shrink-0">⚡でんき</span>
+                        <span id="p1StatusPill" class="hidden text-[9px] font-black px-1.5 rounded-full shrink-0"></span>
                     </div>
                     <div id="p1PartyBalls" class="flex items-center gap-0.5 shrink-0"></div>
                 </div>
@@ -268,7 +302,7 @@
                     <div class="flex-1 h-3 sm:h-4 bg-slate-800 rounded-full overflow-hidden border border-slate-600 p-0.5">
                         <div id="p1HpBar" class="h-full rounded-full bg-gradient-to-r from-emerald-400 to-lime-400 transition-all duration-300" style="width:100%"></div>
                     </div>
-                    <span id="p1HpText" class="text-[10px] sm:text-xs font-black text-yellow-200 tabular-nums shrink-0">210/210</span>
+                    <span id="p1HpText" class="text-[10px] sm:text-xs font-black text-yellow-200 tabular-nums shrink-0">200/200</span>
                 </div>
             </div>
 
@@ -276,7 +310,7 @@
             <div class="flex flex-col items-center gap-1 shrink-0 px-0.5">
                 <div class="flex items-center gap-1">
                     <a href="../index.html" class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 border border-yellow-400/60 flex items-center justify-center text-xs active:scale-95" title="ポータルへ">🏠</a>
-                    <button onclick="openQuitConfirm()" class="px-1.5 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 border border-amber-400/60 text-[10px] font-black text-amber-200 active:scale-95">🔄</button>
+                    <button onclick="openQuitConfirm()" class="px-1.5 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 border border-amber-400/60 text-[10px] font-black text-amber-200 active:scale-95" title="ルールにもどる">🔄</button>
                     <button onclick="toggleMute()" class="mute-btn w-7 h-7 rounded-lg bg-amber-900 border border-yellow-400 flex items-center justify-center text-xs active:scale-95">🔊</button>
                     <button onclick="toggleGameFullscreen()" data-fs-mode="icon" class="fs-toggle-btn w-7 h-7 rounded-lg bg-sky-900 border border-sky-300 flex items-center justify-center text-xs font-black active:scale-95">⛶</button>
                 </div>
@@ -286,10 +320,11 @@
             <!-- 2P / CPU ステータス (右) -->
             <div class="flex-1 min-w-0 bg-slate-900/90 border-2 border-sky-400 rounded-2xl p-1.5 sm:p-2 shadow-lg">
                 <div class="flex items-center justify-between gap-1 mb-1">
-                    <div class="flex items-center gap-1.5 min-w-0">
+                    <div class="flex items-center gap-1 min-w-0">
                         <span id="p2OwnerTag" class="bg-sky-500 text-black text-[9px] sm:text-[11px] font-black px-1.5 py-0.2 rounded shrink-0">CPU</span>
                         <span id="p2ActiveName" class="text-xs sm:text-base font-black text-white truncate">ミュウツー</span>
-                        <span id="p2TypeBadge" class="hidden sm:inline-block text-[9px] font-black bg-purple-400 text-black px-1.5 rounded-full shrink-0">🔮エスパー</span>
+                        <span id="p2TypeBadge" class="hidden sm:inline-block text-[9px] font-black bg-slate-800 text-cyan-200 border border-cyan-400/50 px-1.5 rounded-full shrink-0">🔮エスパー</span>
+                        <span id="p2StatusPill" class="hidden text-[9px] font-black px-1.5 rounded-full shrink-0"></span>
                     </div>
                     <div id="p2PartyBalls" class="flex items-center gap-0.5 shrink-0"></div>
                 </div>
@@ -297,7 +332,7 @@
                     <div class="flex-1 h-3 sm:h-4 bg-slate-800 rounded-full overflow-hidden border border-slate-600 p-0.5">
                         <div id="p2HpBar" class="h-full rounded-full bg-gradient-to-r from-emerald-400 to-lime-400 transition-all duration-300" style="width:100%"></div>
                     </div>
-                    <span id="p2HpText" class="text-[10px] sm:text-xs font-black text-cyan-200 tabular-nums shrink-0">230/230</span>
+                    <span id="p2HpText" class="text-[10px] sm:text-xs font-black text-cyan-200 tabular-nums shrink-0">245/245</span>
                 </div>
             </div>
 
@@ -309,13 +344,13 @@
         <img src="./assets/stadium_bg.webp" alt="スタジアム" class="absolute inset-0 w-full h-full object-cover object-center pointer-events-none">
         <div class="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-black/20 pointer-events-none"></div>
 
-        <!-- 技ビーム・爆発エフェクト用キャンバス -->
+        <!-- 技ビーム・爆発・回避風エフェクト用キャンバス -->
         <canvas id="battleFxCanvas" class="absolute inset-0 w-full h-full pointer-events-none z-20"></canvas>
 
-        <!-- ひっさつわざ特大カットインバナー -->
-        <div id="ultimateCutin" class="hidden absolute inset-x-0 top-3 z-30 flex justify-center pointer-events-none px-4">
-            <div class="px-6 py-2 rounded-full bg-gradient-to-r from-yellow-300 via-orange-500 to-red-600 text-white font-black text-base sm:text-2xl border-4 border-white shadow-[0_0_40px_rgba(250,204,21,1)] text-outline animate-bounce">
-                🌟 ひっさつわざ さくれつ！！ 🌟
+        <!-- おおわざ特大カットインバナー -->
+        <div id="ultimateCutin" class="hidden absolute inset-x-0 top-2.5 z-30 flex justify-center pointer-events-none px-4">
+            <div class="px-5 py-1.5 rounded-full bg-gradient-to-r from-yellow-300 via-orange-500 to-red-600 text-white font-black text-sm sm:text-2xl border-4 border-white shadow-[0_0_40px_rgba(250,204,21,1)] text-outline animate-bounce">
+                🌟 ちょうドはくりょく わざ！！ 🌟
             </div>
         </div>
 
@@ -323,10 +358,8 @@
         <div class="relative z-10 flex-1 min-h-0 max-w-5xl w-full mx-auto px-4 sm:px-12 flex items-center justify-between">
 
             <!-- 1P ポケモン (左・右向き) -->
-            <div id="p1FighterAnchor" class="relative flex flex-col items-center justify-center w-36 h-36 sm:w-52 sm:h-52 md:w-60 md:h-60">
-                <div id="p1BoostBadge" class="hidden absolute -top-4 z-30 bg-gradient-to-r from-yellow-300 to-orange-500 text-black text-[10px] sm:text-xs font-black px-2.5 py-0.5 rounded-full border-2 border-white power-boost-pill">
-                    🔥 パワーアップちゅう！
-                </div>
+            <div id="p1FighterAnchor" class="relative flex flex-col items-center justify-center w-32 h-32 sm:w-48 sm:h-48 md:w-56 md:h-56">
+                <div id="p1BuffRow" class="absolute -top-4 z-30 flex items-center gap-1 flex-wrap justify-center pointer-events-none"></div>
                 <div id="p1PopupLayer" class="absolute inset-0 pointer-events-none z-30"></div>
                 <div id="p1MotionWrap" class="w-full h-full flex items-center justify-center">
                     <img id="p1SpriteImg" src="../assets/sprites/dex_25.webp" alt="1Pポケモン" class="w-full h-full object-contain poke-battle-sprite fighter-idle-left">
@@ -334,10 +367,8 @@
             </div>
 
             <!-- 2P / CPU ポケモン (右・左向き) -->
-            <div id="p2FighterAnchor" class="relative flex flex-col items-center justify-center w-36 h-36 sm:w-52 sm:h-52 md:w-60 md:h-60">
-                <div id="p2BoostBadge" class="hidden absolute -top-4 z-30 bg-gradient-to-r from-yellow-300 to-orange-500 text-black text-[10px] sm:text-xs font-black px-2.5 py-0.5 rounded-full border-2 border-white power-boost-pill">
-                    🔥 パワーアップちゅう！
-                </div>
+            <div id="p2FighterAnchor" class="relative flex flex-col items-center justify-center w-32 h-32 sm:w-48 sm:h-48 md:w-56 md:h-56">
+                <div id="p2BuffRow" class="absolute -top-4 z-30 flex items-center gap-1 flex-wrap justify-center pointer-events-none"></div>
                 <div id="p2PopupLayer" class="absolute inset-0 pointer-events-none z-30"></div>
                 <div id="p2MotionWrap" class="w-full h-full flex items-center justify-center">
                     <img id="p2SpriteImg" src="../assets/sprites/dex_150.webp" alt="2Pポケモン" class="w-full h-full object-contain poke-battle-sprite fighter-idle-right">
@@ -348,31 +379,74 @@
 
         <!-- 実況アナウンスメッセージバー -->
         <div class="relative z-20 mx-2 sm:mx-auto mb-1.5 max-w-4xl w-auto sm:w-full bg-slate-950/90 border-2 border-yellow-400/80 rounded-2xl px-3.5 py-1.5 shadow-xl">
-            <div id="battleLogText" class="text-xs sm:text-lg font-black text-yellow-200 text-outline-sm text-center truncate">
+            <div id="battleLogText" class="text-xs sm:text-base md:text-lg font-black text-yellow-200 text-outline-sm text-center truncate">
                 スタジアム バトル かいまく！ わざを えらんで こうげきしよう！！
             </div>
         </div>
     </main>
 
-    <!-- 3. 下部：わざ選択コマンドデッキ -->
-    <footer id="commandFooter" class="relative z-20 bg-gradient-to-b from-slate-900 to-slate-950 border-t-3 border-yellow-400 px-2.5 sm:px-4 py-2 shrink-0">
+    <!-- 3. 下部：わざ選択コマンドデッキ（よくつかう4わざ ＋ 全わざ網羅カタログ起動ボタン） -->
+    <footer id="commandFooter" class="relative z-20 bg-gradient-to-b from-slate-900 to-slate-950 border-t-3 border-yellow-400 px-2.5 sm:px-4 py-1.5 sm:py-2 shrink-0">
         <div class="max-w-5xl mx-auto space-y-1.5">
-            <!-- ターン案内 ＋ ポケモン交代ボタン -->
-            <div class="flex items-center justify-between gap-2">
-                <div id="turnBannerPill" class="px-3 py-0.5 rounded-full text-xs sm:text-sm font-black bg-red-600 text-white border border-white/70 shadow">
-                    👉 1P ピカチュウ の ばん！ わざを タッチ！
+            <!-- ターン案内 ＋ 全わざ一覧ボタン ＋ ポケモン交代ボタン -->
+            <div class="flex items-center justify-between gap-1.5 flex-wrap">
+                <div id="turnBannerPill" class="px-2.5 sm:px-3 py-0.5 rounded-full text-[11px] sm:text-sm font-black bg-red-600 text-white border border-white/70 shadow truncate max-w-full">
+                    👉 1P ピカチュウ の ばん！
                 </div>
-                <button id="switchPokemonBtn" onclick="openSwitchModal(false)" class="hidden px-3 py-1 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-500 text-black border-2 border-white text-xs sm:text-sm font-black shadow active:scale-95 items-center gap-1">
-                    <span>🔄</span><span>ポケモン こうたい</span>
-                </button>
+                <div class="flex items-center gap-1.5 ml-auto shrink-0">
+                    <button id="allMovesBtn" onclick="openBattleAllMovesModal()" class="px-3 py-1 rounded-xl bg-gradient-to-r from-amber-300 via-yellow-300 to-orange-400 text-black border-2 border-white text-xs sm:text-sm font-black shadow-[0_0_16px_rgba(250,204,21,0.75)] hover:brightness-110 active:scale-95 inline-flex items-center gap-1">
+                        <span>📖</span><span id="allMovesBtnLabel">すべての わざ (110こ)</span>
+                    </button>
+                    <button id="switchPokemonBtn" onclick="openSwitchModal(false)" class="hidden px-2.5 sm:px-3 py-1 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-500 text-black border-2 border-white text-xs sm:text-sm font-black shadow active:scale-95 items-center gap-1">
+                        <span>🔄</span><span>こうたい</span>
+                    </button>
+                </div>
             </div>
 
-            <!-- 4つのわざボタン -->
-            <div id="movesGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+            <!-- クイック4わざボタン -->
+            <div id="movesGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 sm:gap-2"></div>
         </div>
     </footer>
 
-    <!-- モーダルA：🔄 ポケモン交代モーダル -->
+    <!-- ==========================================================
+         モーダル①：📖 1匹ごとの「すべてのわざ」網羅選択モーダル
+         （バトル中の即発動 ＆ ドラフト中の事前わざカスタマイズ両対応！）
+    =========================================================== -->
+    <div id="allMovesModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
+        <div class="bg-slate-950 border-4 border-yellow-400 rounded-3xl p-3 sm:p-5 max-w-5xl w-full h-[90%] flex flex-col justify-between gap-2 shadow-[0_0_60px_rgba(250,204,21,0.55)]">
+            <!-- ヘッダー -->
+            <div class="flex items-center justify-between gap-2 shrink-0">
+                <div class="flex items-center gap-2 min-w-0">
+                    <img id="modalPokeSprite" src="../assets/sprites/dex_25.webp" alt="" class="w-10 h-10 sm:w-12 sm:h-12 object-contain shrink-0">
+                    <div class="min-w-0">
+                        <h3 id="modalPokeMovesTitle" class="text-sm sm:text-xl font-black text-yellow-300 truncate">
+                            📖 ピカチュウ の すべての わざ（110こ）
+                        </h3>
+                        <p id="modalPokeMovesSub" class="text-[10px] sm:text-xs font-bold text-sky-200 truncate">
+                            つかいたい わざを タッチすると そのまま こうげきするよ！（⭐で よくつかう4わくに とうろく！）
+                        </p>
+                    </div>
+                </div>
+                <button onclick="closeAllMovesModal()" class="px-3.5 py-1.5 rounded-2xl bg-slate-800 hover:bg-slate-700 border-2 border-slate-500 text-white text-xs sm:text-sm font-black shrink-0 active:scale-95">
+                    ✖ とじる
+                </button>
+            </div>
+
+            <!-- フィルタタブ ＆ わざ名検索 -->
+            <div class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-1.5 shrink-0">
+                <div id="moveFilterTabs" class="flex items-center gap-1 overflow-x-auto py-0.5 flex-1 min-w-0"></div>
+                <div class="relative w-full sm:w-52 shrink-0">
+                    <input id="moveSearchInput" type="text" oninput="onMoveSearchInput(this.value)" placeholder="🔍 わざの なまえで さがす" class="w-full bg-slate-900 border-2 border-amber-400/70 rounded-xl pl-2.5 pr-7 py-1 text-xs font-black text-white placeholder-slate-400 outline-none focus:border-yellow-300">
+                    <button id="moveSearchClearBtn" onclick="clearMoveSearch()" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-xs text-slate-400 hover:text-white">✖</button>
+                </div>
+            </div>
+
+            <!-- わざ一覧スクロールグリッド -->
+            <div id="allMovesCatalogGrid" class="flex-1 min-h-0 overflow-y-auto pr-1 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 content-start"></div>
+        </div>
+    </div>
+
+    <!-- モーダル②：🔄 ポケモン交代モーダル -->
     <div id="switchModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="bg-slate-900 border-4 border-emerald-400 rounded-3xl p-4 sm:p-6 max-w-2xl w-full space-y-3 shadow-2xl">
             <div class="flex items-center justify-between">
@@ -385,7 +459,7 @@
         </div>
     </div>
 
-    <!-- モーダルB：🔄 ルールへ戻る確認モーダル -->
+    <!-- モーダル③：🔄 ルールへ戻る確認モーダル -->
     <div id="quitModal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
         <div class="bg-slate-900 border-4 border-yellow-400 rounded-3xl p-6 max-w-sm w-full text-center space-y-4">
             <div class="text-lg sm:text-xl font-black text-yellow-300">バトルを やめて ポケモンえらびに もどる？</div>
@@ -396,7 +470,7 @@
         </div>
     </div>
 
-    <!-- モーダルC：🏆 バトル勝利フィナーレ表彰画面 -->
+    <!-- モーダル④：🏆 バトル勝利フィナーレ表彰画面 -->
     <div id="victoryModal" class="hidden fixed inset-0 z-50 bg-black/88 backdrop-blur-md flex items-center justify-center p-4">
         <div class="manga-burst fixed inset-0 pointer-events-none"></div>
         <div class="relative z-10 max-w-2xl w-full bg-gradient-to-b from-yellow-300 via-amber-400 to-red-600 p-1.5 rounded-3xl shadow-[0_0_75px_rgba(250,204,21,1)]">
@@ -422,145 +496,121 @@
     </div>
 
     <script src="../assets/js/fullscreen.js"></script>
-    <script src="../assets/data/pokemon_db.js"></script>
+    <script src="../assets/data/battle_db.js"></script>
     <script>
         /* ==========================================================
-           1. 伝説・幻ポケモン定義 ＆ タイプ相性・4つの技自動構築エンジン
-              （すべて完全ひらがな・カタカナ表記！）
+           1. 280匹ポケモン ＆ 全718わざ・18タイプ相性データ読込
+              （表示テキストはすべて完全ひらがな・カタカナ！）
         ========================================================== */
-        const LEGENDARY_IDS = new Set([
-            4, 5, 24, 25, 26, 28, 30, 34, 35, 36, 37, 38,
-            40, 41, 50, 51, 52, 56, 57, 58, 59, 64, 65, 71, 72
-        ]);
+        const TYPES = window.BATTLE_TYPES || {};
+        const MOVES_DB = window.BATTLE_MOVES || {};
+        const ROSTER = window.BATTLE_ROSTER || [];
+        const ALL_MOVE_IDS = Object.keys(MOVES_DB).map(Number);
 
-        const COOL_ACE_IDS = new Set([
-            2, 7, 8, 9, 10, 11, 16, 20, 27, 29, 31, 32,
-            39, 42, 44, 45, 53, 55, 68, 69, 70
-        ]);
-
-        const TYPE_META = {
-            electric: { label: '⚡でんき',     color: '#eab308', fxColor: '#fde047', strongVs: ['water', 'ice'],                 fastMove: 'でんこうせっか', midMove: 'エレキボール',     altUlt: '100まんボルト' },
-            fire:     { label: '🔥ほのお',     color: '#ea580c', fxColor: '#fb923c', strongVs: ['grass', 'ice', 'fairy'],        fastMove: 'ニトロチャージ', midMove: 'かえんほうしゃ',   altUlt: 'オーバーヒート' },
-            water:    { label: '💧みず',       color: '#0284c7', fxColor: '#38bdf8', strongVs: ['fire', 'fighting'],             fastMove: 'アクアジェット', midMove: 'なみのり',         altUlt: 'ハイドロポンプ' },
-            grass:    { label: '🌿くさ',       color: '#16a34a', fxColor: '#4ade80', strongVs: ['water', 'electric'],            fastMove: 'スピードリーフ', midMove: 'エナジーボール',   altUlt: 'ソーラービーム' },
-            psychic:  { label: '🔮エスパー',   color: '#9333ea', fxColor: '#e879f9', strongVs: ['fighting', 'ghost'],            fastMove: 'ねんりきアタック', midMove: 'サイコキネシス', altUlt: 'サイコショック' },
-            ghost:    { label: '👻ゴースト',   color: '#7c3aed', fxColor: '#c084fc', strongVs: ['psychic', 'ghost'],             fastMove: 'かげうち',       midMove: 'シャドークロー',   altUlt: 'シャドーダイブ' },
-            dragon:   { label: '🐉ドラゴン',   color: '#4f46e5', fxColor: '#818cf8', strongVs: ['dragon', 'fire', 'electric'],   fastMove: 'ドラゴンテール', midMove: 'りゅうのはどう',   altUlt: 'りゅうせいぐん' },
-            fairy:    { label: '💖フェアリー', color: '#db2777', fxColor: '#f472b6', strongVs: ['dragon', 'dark', 'fighting'],   fastMove: 'チャームボイス', midMove: 'マジカルシャイン', altUlt: 'ムーンライト' },
-            dark:     { label: '🌙あく',       color: '#475569', fxColor: '#94a3b8', strongVs: ['psychic', 'ghost'],             fastMove: 'だましうち',     midMove: 'あくのはどう',     altUlt: 'ナイトバースト' },
-            ice:      { label: '❄️こおり',     color: '#0891b2', fxColor: '#67e8f9', strongVs: ['dragon', 'grass'],              fastMove: 'こおりのつぶて', midMove: 'れいとうビーム',   altUlt: 'ぜったいれいど' },
-            fighting: { label: '🥋かくとう',   color: '#e11d48', fxColor: '#fb7185', strongVs: ['normal', 'dark', 'ice'],        fastMove: 'マッハパンチ',   midMove: 'インファイト',     altUlt: 'きあいだま' },
-            normal:   { label: '⭐ノーマル',   color: '#d97706', fxColor: '#fcd34d', strongVs: [],                               fastMove: 'スピードスター', midMove: 'のしかかり',       altUlt: 'ギガインパクト' },
-            legend:   { label: '👑しんわ',     color: '#ca8a04', fxColor: '#fef08a', strongVs: ['dragon', 'psychic', 'dark'],    fastMove: 'しんそく',       midMove: 'コスモパワーだん', altUlt: 'レジェンドスター' }
+        // タイプごとのキラカード背景グラデーション（カード画像がない追加205匹も豪華に表示！）
+        const CARD_BG_GRAD = {
+            electric: 'from-yellow-300 via-amber-500 to-yellow-900',
+            fire:     'from-orange-300 via-red-600 to-red-950',
+            water:    'from-cyan-300 via-blue-600 to-indigo-950',
+            grass:    'from-lime-300 via-emerald-600 to-green-950',
+            ice:      'from-cyan-200 via-sky-500 to-slate-900',
+            fighting: 'from-rose-300 via-red-600 to-rose-950',
+            poison:   'from-fuchsia-300 via-purple-600 to-purple-950',
+            ground:   'from-amber-300 via-yellow-700 to-stone-900',
+            flying:   'from-sky-200 via-sky-500 to-indigo-900',
+            psychic:  'from-pink-300 via-fuchsia-600 to-purple-950',
+            bug:      'from-lime-300 via-lime-600 to-emerald-950',
+            rock:     'from-stone-300 via-stone-600 to-stone-950',
+            ghost:    'from-violet-300 via-purple-700 to-slate-950',
+            dragon:   'from-indigo-300 via-indigo-600 to-slate-950',
+            dark:     'from-slate-400 via-slate-700 to-black',
+            steel:    'from-slate-200 via-slate-500 to-slate-900',
+            fairy:    'from-pink-200 via-pink-500 to-rose-900',
+            normal:   'from-amber-200 via-amber-500 to-stone-900'
         };
 
-        // 75匹すべてに「HP・カテゴリー・専用4わざ」を構築！
-        const ROSTER = (window.POKEMON_MAIN_75 || []).map(p => {
-            const isLegend = LEGENDARY_IDS.has(p.id);
-            const isAce = !isLegend && COOL_ACE_IDS.has(p.id);
-            const category = isLegend ? 'legend' : (isAce ? 'ace' : 'cute');
-            const tm = TYPE_META[p.typeKey] || TYPE_META.normal;
-
-            // 子どもがどのポケモンを選んでも勝てるよう絶妙なHPバランス（伝説は少し高め、人気キャラも相棒ボーナス！）
-            const baseHp = isLegend ? 235 : (p.rarity === 'UR' ? 220 : (p.rarity === 'SSR' ? 210 : 200));
-
-            let move1Name = tm.fastMove;
-            let move2Name = tm.midMove;
-            let move3Name = p.move;
-
-            // 必殺技名と通常技名が重複しないように自動調整
-            if (move3Name === move2Name) move2Name = tm.altUlt;
-            if (move3Name === move1Name) move1Name = 'でんこうアタック';
-
-            const moves = [
-                {
-                    id: 'fast',
-                    name: move1Name,
-                    icon: '⚡',
-                    power: isLegend ? 44 : 43,
-                    critRate: 0.25,
-                    maxUses: 99,
-                    btnStyle: 'from-sky-500 to-blue-600 text-white',
-                    desc: 'すばやい こうげき！ きゅうしょに あたりやすい！'
-                },
-                {
-                    id: 'mid',
-                    name: move2Name,
-                    icon: p.emoji,
-                    power: isLegend ? 62 : 60,
-                    critRate: 0.12,
-                    maxUses: 99,
-                    btnStyle: 'from-amber-400 to-orange-600 text-black',
-                    desc: 'つよい タイプわざ！ なんかいでも つかえる！'
-                },
-                {
-                    id: 'ult',
-                    name: move3Name,
-                    icon: '🌟',
-                    power: isLegend ? 96 : 92,
-                    critRate: 0.20,
-                    maxUses: 2,
-                    btnStyle: 'from-red-600 via-pink-600 to-purple-700 text-white',
-                    desc: 'ちょうドはくりょく ひっさつわざ！（2かいまで）'
-                },
-                {
-                    id: 'heal',
-                    name: 'きのみ＆きあい',
-                    icon: '🍎',
-                    healAmount: 75,
-                    maxUses: 2,
-                    btnStyle: 'from-emerald-400 to-teal-500 text-black',
-                    desc: 'HPを 75 かいふく ＆ つぎの わざ 1.35ばい！'
-                }
-            ];
-
+        function unpackMove(mid) {
+            const raw = MOVES_DB[String(mid)];
+            if (!raw) {
+                return { id: 33, name: 'たいあたり', typeKey: 'normal', cat: 'P', power: 40, baseAcc: 96, maxUses: 99, effect: 'atk', prio: 0 };
+            }
             return {
-                ...p,
-                isLegend,
-                category,
-                maxHp: baseHp,
-                typeMeta: tm,
-                moves
+                id: Number(mid),
+                name: raw[0],
+                typeKey: raw[1],
+                cat: raw[2],          // 'P' | 'S' | 'T'
+                power: raw[3],
+                baseAcc: raw[4],      // null = 🎯ひっちゅう！
+                maxUses: raw[5],
+                effect: raw[6],
+                prio: raw[7]
             };
-        });
+        }
+
+        function describeMoveShort(m) {
+            if (m.effect === 'ohko') return '💥 あたれば いちげきひっさつ！';
+            if (m.effect === 'half_hp') return '⚡ あいての HPを はんぶんにする！';
+            if (m.effect === 'pinch_atk') return '🔥 ピンチほど いりょく だいアップ！';
+            if (m.effect === 'drain') return `💚 いりょく${m.power} ＋ HPすいとる`;
+            if (m.effect === 'multi') return `💫 れんぞくこうげき（いりょく${m.power}）`;
+            if (m.effect === 'recoil') return `💥 いりょく${m.power}（すこし はんどう）`;
+            if (m.effect === 'atk_boost') return `🔥 いりょく${m.power} ＋ こうげきUP`;
+            if (m.effect === 'heal') return '🍎 HPを おおきく かいふく！';
+            if (m.effect === 'atk_up') return '🔥 こうげきパワー ぐーんとアップ！';
+            if (m.effect === 'def_up') return '🛡️ まもりパワー かっちりアップ！';
+            if (m.effect === 'evade_up') return '💨 ぶんしんして わざを かわす！';
+            if (m.effect === 'focus_aim') return '🎯 つぎの わざ かならずあたる＆きゅうしょ！';
+            if (m.effect === 'protect') return '🛡️ あいての こうげきを ガード！';
+            if (m.effect === 'sleep') return '💤 あいてを ねむらせる！';
+            if (m.effect === 'paralyze') return '⚡ あいてを まひさせて うごきをとめる！';
+            if (m.effect === 'dot') return '🔥 あいてに まいターン ダメージ！';
+            if (m.effect === 'acc_down') return '💨 あいての めいちゅうを さげる！';
+            if (m.effect === 'debuff') return '⬇️ あいての パワー・まもりを さげる！';
+            if (m.effect === 'whirlwind') return '🌪️ あいてを ひかえと いれかえる！';
+            if (m.effect === 'metronome') return '✨ なにが でるかな？ ランダムわざ！';
+            if (m.effect === 'transform') return '🟣 あいての すがたと わざに へんしん！';
+            if (m.effect === 'splash') return '🐟 ピチピチ はねる！（なにか おこるかも？）';
+            return `いりょく ${m.power}`;
+        }
 
         /* ==========================================================
            2. ゲーム状態管理
         ========================================================== */
         const state = {
             soundOn: true,
-            audioManifest: null,
             vsMode: 'cpu',         // 'cpu' | '2p'
             cpuLevel: 'normal',    // 'easy' | 'normal' | 'legend'
             cpuPickMode: 'auto',   // 'auto' | 'manual'
             teamSize: 3,           // 1..6
             rosterRule: 'all',     // 'all' | 'legend_only'
             draftFilter: 'all',    // 'all' | 'legend' | 'ace' | 'cute'
+            draftType: 'all',      // 'all' | 18 types
+            draftSearch: '',
             draftingSide: 1,       // 1 = 1P, 2 = 2P or CPU
             team1Ids: [],
             team2Ids: [],
+            // ドラフト画面で事前にカスタムした4枠わざ: key = `${side}_${pokeId}` -> [mid1, mid2, mid3, mid4]
+            customQuickMoves: {},
             p1Team: [],
             p2Team: [],
             p1Idx: 0,
             p2Idx: 0,
             turnSide: 1,           // 1 | 2
             busy: false,
-            forcedSwitchSide: null
+            forcedSwitchSide: null,
+            // 全わざモーダル用ステート
+            modalMode: 'battle',   // 'battle' | 'draft'
+            modalDraftPokeId: null,
+            moveFilter: 'all',     // 'all' | 'level' | 'atk' | 'heavy' | 'sure' | 'status'
+            moveSearch: ''
         };
 
         /* ==========================================================
-           3. 音声 ＆ バトル効果音シンセサイザー
+           3. 音声 ＆ バトル効果音シンセサイザー（かわし・スカッ音対応！）
         ========================================================== */
         const voiceEl = document.getElementById('voiceAudio');
         let audioCtx = null;
         let unlocked = false;
-
-        async function loadManifest() {
-            try {
-                const res = await fetch('../assets/audio/manifest.json?v=' + Date.now());
-                if (res.ok) state.audioManifest = await res.json();
-            } catch (_) {}
-        }
 
         function unlockAudio() {
             if (unlocked) return;
@@ -605,7 +655,7 @@
                 osc.type = 'triangle';
                 osc.frequency.setValueAtTime(660, now);
                 osc.frequency.exponentialRampToValueAtTime(990, now + 0.06);
-                g.gain.setValueAtTime(0.18, now);
+                g.gain.setValueAtTime(0.16, now);
                 g.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
                 osc.connect(g); g.connect(audioCtx.destination);
                 osc.start(now); osc.stop(now + 0.08);
@@ -616,10 +666,31 @@
                 osc.frequency.setValueAtTime(320, now);
                 osc.frequency.exponentialRampToValueAtTime(1180, now + 0.18);
                 osc.frequency.exponentialRampToValueAtTime(240, now + 0.36);
-                g.gain.setValueAtTime(0.24, now);
+                g.gain.setValueAtTime(0.22, now);
                 g.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
                 osc.connect(g); g.connect(audioCtx.destination);
                 osc.start(now); osc.stop(now + 0.40);
+            } else if (kind === 'miss') {
+                // ヒュンッ！スカッ！という軽快な回避風切りサウンド
+                const osc = audioCtx.createOscillator();
+                const g = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(920, now);
+                osc.frequency.exponentialRampToValueAtTime(280, now + 0.19);
+                g.gain.setValueAtTime(0.28, now);
+                g.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+                osc.connect(g); g.connect(audioCtx.destination);
+                osc.start(now); osc.stop(now + 0.24);
+
+                const osc2 = audioCtx.createOscillator();
+                const g2 = audioCtx.createGain();
+                osc2.type = 'triangle';
+                osc2.frequency.setValueAtTime(420, now + 0.12);
+                osc2.frequency.exponentialRampToValueAtTime(190, now + 0.30);
+                g2.gain.setValueAtTime(0.20, now + 0.12);
+                g2.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+                osc2.connect(g2); g2.connect(audioCtx.destination);
+                osc2.start(now + 0.12); osc2.stop(now + 0.34);
             } else if (kind === 'hit' || kind === 'ult_hit') {
                 const dur = kind === 'ult_hit' ? 0.42 : 0.24;
                 const bufSize = Math.floor(audioCtx.sampleRate * dur);
@@ -637,16 +708,17 @@
                 g.gain.setValueAtTime(kind === 'ult_hit' ? 0.48 : 0.34, now);
                 noise.connect(filter); filter.connect(g); g.connect(audioCtx.destination);
                 noise.start();
-            } else if (kind === 'heal') {
-                [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+            } else if (kind === 'heal' || kind === 'buff') {
+                const freqs = kind === 'heal' ? [523.25, 659.25, 783.99, 1046.5] : [440, 554.37, 659.25, 880];
+                freqs.forEach((f, i) => {
                     const osc = audioCtx.createOscillator();
                     const g = audioCtx.createGain();
                     osc.type = 'sine';
-                    osc.frequency.setValueAtTime(f, now + i * 0.07);
-                    g.gain.setValueAtTime(0.22, now + i * 0.07);
-                    g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.07 + 0.22);
+                    osc.frequency.setValueAtTime(f, now + i * 0.065);
+                    g.gain.setValueAtTime(0.20, now + i * 0.065);
+                    g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.065 + 0.20);
                     osc.connect(g); g.connect(audioCtx.destination);
-                    osc.start(now + i * 0.07); osc.stop(now + i * 0.07 + 0.24);
+                    osc.start(now + i * 0.065); osc.stop(now + i * 0.065 + 0.22);
                 });
             } else if (kind === 'win') {
                 const notes = [[523.25, 0, 0.13], [659.25, 0.13, 0.13], [783.99, 0.26, 0.13], [1046.5, 0.4, 0.28], [880, 0.7, 0.15], [1046.5, 0.88, 0.6]];
@@ -666,8 +738,19 @@
         /* ==========================================================
            4. ルール設定画面レンダリング
         ========================================================== */
+        function initTypeDropdown() {
+            const sel = document.getElementById('draftTypeSelect');
+            const opts = ['<option value="all">🌈 ぜんタイプ</option>'];
+            Object.entries(TYPES).forEach(([k, v]) => {
+                opts.push(`<option value="${k}">${v.label}</option>`);
+            });
+            sel.innerHTML = opts.join('');
+        }
+
         function renderRulesUI() {
-            // 1. VSモード
+            const totalCnt = ROSTER.length;
+            const legendCnt = ROSTER.filter(p => p.isLegend).length;
+
             const vsModes = [
                 { id: 'cpu', icon: '🤖', title: '1にんで バトル', sub: 'VS コンピューター' },
                 { id: '2p',  icon: '⚔️', title: '2にんで バトル', sub: '1P VS 2P ふたりたいせん' }
@@ -723,7 +806,6 @@
                 `;
             }).join('');
 
-            // 2. チーム匹数 (1 vs 1 〜 6 vs 6)
             const sizeDescs = { 1: 'タイマン', 2: 'タッグ', 3: 'スタンダード', 4: '4たいバトル', 5: '5たいバトル', 6: 'フルバトル' };
             document.getElementById('teamSizeRow').innerHTML = [1, 2, 3, 4, 5, 6].map(n => {
                 const active = state.teamSize === n;
@@ -737,10 +819,9 @@
                 `;
             }).join('');
 
-            // 3. 出場ルール（全75匹 or 伝説限定）
             const rules = [
-                { id: 'all',         lbl: '🌟 ぜんぶ えらべる！（75ひき）', sub: 'でんせつポケモン ＋ にんきポケモン ぜんいん しゅうごう！' },
-                { id: 'legend_only', lbl: '👑 でんせつ げんてい カップ！（25ひき）', sub: 'ミュウツー・レックウザ・アルセウスなど でんせつだけ！' }
+                { id: 'all',         lbl: `🌟 ぜんぶ えらべる！（${totalCnt}ひき）`, sub: 'でんせつ・ごさんけ・エース・かわいいポケモン ぜんいん しゅうごう！' },
+                { id: 'legend_only', lbl: `👑 でんせつ げんてい カップ！（${legendCnt}ひき）`, sub: 'ミュウツー・レックウザ・カイオーガ・コライドンなど でんせつだけ！' }
             ];
             document.getElementById('rosterRuleRow').innerHTML = rules.map(r => {
                 const active = state.rosterRule === r.id;
@@ -767,7 +848,7 @@
         }
 
         /* ==========================================================
-           5. チーム編成ドラフト画面
+           5. チーム編成ドラフト画面（280匹 ＋ 検索 ＋ 事前わざ確認）
         ========================================================== */
         function shuffle(arr) {
             const a = [...arr];
@@ -778,13 +859,31 @@
             return a;
         }
 
+        // ひらがな入力でもカタカナのポケモン名・わざ名にマッチさせるヘルパー
+        function toKatakana(str) {
+            return (str || '').replace(/[\u3041-\u3096]/g, ch => String.fromCharCode(ch.charCodeAt(0) + 0x60));
+        }
+        function matchesKanaQuery(targetName, query) {
+            if (!query) return true;
+            const q = query.trim().toLowerCase();
+            if (!q) return true;
+            const tLow = targetName.toLowerCase();
+            return tLow.includes(q) || toKatakana(tLow).includes(toKatakana(q));
+        }
+
         function goToTeamDraft() {
             unlockAudio();
             playSfx('tap');
             state.draftingSide = 1;
             state.team1Ids = [];
             state.team2Ids = [];
+            state.customQuickMoves = {};
             state.draftFilter = state.rosterRule === 'legend_only' ? 'legend' : 'all';
+            state.draftType = 'all';
+            state.draftSearch = '';
+            document.getElementById('draftTypeSelect').value = 'all';
+            document.getElementById('draftSearchInput').value = '';
+            document.getElementById('draftSearchClearBtn').classList.add('hidden');
 
             document.getElementById('setupStepRules').classList.add('hidden');
             document.getElementById('setupStepDraft').classList.remove('hidden');
@@ -810,6 +909,25 @@
             renderDraftScreen();
         }
 
+        function onDraftTypeChange(val) {
+            playSfx('tap');
+            state.draftType = val;
+            renderDraftScreen();
+        }
+
+        function onDraftSearchInput(val) {
+            state.draftSearch = val;
+            document.getElementById('draftSearchClearBtn').classList.toggle('hidden', !val);
+            renderDraftScreen();
+        }
+
+        function clearDraftSearch() {
+            state.draftSearch = '';
+            document.getElementById('draftSearchInput').value = '';
+            document.getElementById('draftSearchClearBtn').classList.add('hidden');
+            renderDraftScreen();
+        }
+
         function togglePickPokemon(id) {
             unlockAudio();
             const arr = getActiveDraftArray();
@@ -821,7 +939,6 @@
                 playSfx('tap');
             } else {
                 if (arr.length >= state.teamSize) {
-                    // 満員なら最後の枠を入れ替え
                     arr[state.teamSize - 1] = id;
                 } else {
                     arr.push(id);
@@ -862,6 +979,14 @@
             renderDraftScreen();
         }
 
+        function getDraftCustomMoves(side, poke) {
+            const key = `${side}_${poke.id}`;
+            if (!state.customQuickMoves[key]) {
+                state.customQuickMoves[key] = [...poke.defaultMoves];
+            }
+            return state.customQuickMoves[key];
+        }
+
         function renderDraftScreen() {
             const arr = getActiveDraftArray();
             const isSide1 = state.draftingSide === 1;
@@ -890,72 +1015,105 @@
                 nextBtn.className = 'px-5 py-2 rounded-2xl font-black text-xs sm:text-lg bg-slate-800 text-slate-500 border-2 border-slate-700 shrink-0';
             }
 
-            // チームスロット描画
+            // チームスロット描画（📖わざ確認ボタン付き！）
             const slotsEl = document.getElementById('draftTeamSlots');
             slotsEl.innerHTML = Array.from({ length: state.teamSize }, (_, idx) => {
                 const pid = arr[idx];
                 const poke = ROSTER.find(p => p.id === pid);
                 if (poke) {
                     return `
-                        <button onclick="removeDraftSlot(${idx})" class="flex items-center gap-1.5 bg-slate-800 hover:bg-red-950 border-2 border-yellow-300 rounded-xl px-2 py-1 active:scale-95" title="タッチで はずす">
-                            <img src="../${poke.spriteImg}" alt="${poke.name}" class="w-7 h-7 sm:w-9 sm:h-9 object-contain">
+                        <div class="flex items-center gap-1 bg-slate-800 border-2 border-yellow-300 rounded-xl pl-1.5 pr-1 py-0.5">
+                            <img src="../${poke.spriteImg}" alt="${poke.name}" class="w-7 h-7 sm:w-8 sm:h-8 object-contain">
                             <div class="text-left leading-tight">
                                 <div class="text-[10px] sm:text-xs font-black text-white">${poke.name}</div>
-                                <div class="text-[8.5px] font-bold text-yellow-300">HP ${poke.maxHp} ✖</div>
+                                <button onclick="openDraftMovesModal(${poke.id})" class="text-[9px] font-black text-amber-300 hover:text-yellow-200 underline">
+                                    📖わざ(${poke.moves.length})
+                                </button>
                             </div>
-                        </button>
+                            <button onclick="removeDraftSlot(${idx})" class="ml-0.5 w-5 h-5 rounded-full bg-red-900/80 hover:bg-red-600 text-white text-[9px] font-black flex items-center justify-center" title="はずす">✖</button>
+                        </div>
                     `;
                 }
                 return `
-                    <div class="flex items-center gap-1.5 bg-black/50 border-2 border-dashed border-slate-600 rounded-xl px-2.5 py-1.5 text-slate-400 text-xs font-black">
+                    <div class="flex items-center gap-1 bg-black/50 border-2 border-dashed border-slate-600 rounded-xl px-2.5 py-1.5 text-slate-400 text-xs font-black">
                         <span>🔴</span><span>${idx + 1}ばんめ</span>
                     </div>
                 `;
             }).join('');
 
             // カテゴリタブ描画
+            const legCnt = ROSTER.filter(p => p.isLegend).length;
+            const aceCnt = ROSTER.filter(p => p.category === 'ace').length;
+            const cuteCnt = ROSTER.filter(p => p.category === 'cute').length;
             const tabsEl = document.getElementById('draftCategoryTabs');
             const tabs = state.rosterRule === 'legend_only'
-                ? [{ id: 'legend', lbl: '👑 でんせつ・まぼろし (25ひき)' }]
+                ? [{ id: 'legend', lbl: `👑 でんせつ・まぼろし (${legCnt})` }]
                 : [
-                    { id: 'all',    lbl: '🌟 ぜんぶ (75ひき)' },
-                    { id: 'legend', lbl: '👑 でんせつ・まぼろし (25ひき)' },
-                    { id: 'ace',    lbl: '🔥 かっこいい エース (21ひき)' },
-                    { id: 'cute',   lbl: '🎀 かわいい・にんき (29ひき)' }
+                    { id: 'all',    lbl: `🌟 ぜんぶ (${ROSTER.length})` },
+                    { id: 'legend', lbl: `👑 でんせつ (${legCnt})` },
+                    { id: 'ace',    lbl: `🔥 エース (${aceCnt})` },
+                    { id: 'cute',   lbl: `🎀 かわいい (${cuteCnt})` }
                 ];
             tabsEl.innerHTML = tabs.map(t => {
                 const active = state.draftFilter === t.id;
                 return `
-                    <button onclick="setDraftFilter('${t.id}')" class="px-3 py-1 rounded-full text-xs sm:text-sm font-black border-2 whitespace-nowrap transition active:scale-95 ${
+                    <button onclick="setDraftFilter('${t.id}')" class="px-2.5 sm:px-3 py-1 rounded-full text-[11px] sm:text-xs font-black border-2 whitespace-nowrap transition active:scale-95 ${
                         active ? 'bg-yellow-300 text-black border-white shadow' : 'bg-slate-900 text-slate-300 border-slate-700 hover:border-slate-500'
                     }">${t.lbl}</button>
                 `;
             }).join('');
 
-            // ポケモン一覧グリッド描画
+            // ポケモン一覧フィルタリング
             const filtered = ROSTER.filter(p => {
-                if (state.rosterRule === 'legend_only') return p.isLegend;
-                if (state.draftFilter === 'legend') return p.isLegend;
-                if (state.draftFilter === 'ace') return p.category === 'ace';
-                if (state.draftFilter === 'cute') return p.category === 'cute';
+                if (state.rosterRule === 'legend_only' && !p.isLegend) return false;
+                if (state.rosterRule !== 'legend_only') {
+                    if (state.draftFilter === 'legend' && !p.isLegend) return false;
+                    if (state.draftFilter === 'ace' && p.category !== 'ace') return false;
+                    if (state.draftFilter === 'cute' && p.category !== 'cute') return false;
+                }
+                if (state.draftType !== 'all' && !p.types.includes(state.draftType)) return false;
+                if (state.draftSearch && !matchesKanaQuery(p.name, state.draftSearch)) return false;
                 return true;
             });
+
+            if (filtered.length === 0) {
+                document.getElementById('draftPokemonGrid').innerHTML = `
+                    <div class="col-span-full py-10 text-center text-sm sm:text-base font-black text-slate-300">
+                        🔍 みつからなかったよ！ けんさくや タイプを もどしてみてね！
+                    </div>
+                `;
+                return;
+            }
 
             document.getElementById('draftPokemonGrid').innerHTML = filtered.map(p => {
                 const selIdx = arr.indexOf(p.id);
                 const selected = selIdx !== -1;
+                const primaryType = p.types[0] || 'normal';
+                const tm = TYPES[primaryType] || TYPES.normal;
+                const gradCls = CARD_BG_GRAD[primaryType] || CARD_BG_GRAD.normal;
+                const topMove = unpackMove(p.defaultMoves[0]);
+
+                const portraitHtml = p.cardImg
+                    ? `<img src="../${p.cardImg}" loading="lazy" alt="${p.name}" class="w-full h-full object-cover">`
+                    : `<div class="w-full h-full bg-gradient-to-b ${gradCls} flex items-center justify-center p-1.5">
+                           <img src="../${p.spriteImg}" loading="lazy" alt="${p.name}" class="w-full h-full object-contain poke-battle-sprite">
+                       </div>`;
+
                 return `
                     <button onclick="togglePickPokemon(${p.id})" class="relative rounded-2xl overflow-hidden border-2 transition active:scale-95 flex flex-col justify-between bg-slate-900 ${
                         selected ? 'border-yellow-300 ring-2 ring-yellow-300 shadow-[0_0_16px_rgba(250,204,21,0.9)]' : (p.isLegend ? 'border-amber-500/70 hover:border-yellow-300' : 'border-slate-700 hover:border-white')
                     }">
                         <div class="relative aspect-square w-full overflow-hidden">
-                            <img src="../${p.cardImg}" alt="${p.name}" class="w-full h-full object-cover">
-                            ${p.isLegend ? '<span class="absolute top-1 left-1 bg-gradient-to-r from-yellow-300 to-amber-500 text-black text-[8.5px] font-black px-1.5 py-0.2 rounded-full shadow">👑でんせつ</span>' : `<span class="absolute top-1 left-1 bg-black/75 text-white text-[8.5px] font-bold px-1.5 rounded">${p.typeMeta.label}</span>`}
+                            ${portraitHtml}
+                            ${p.isLegend
+                                ? '<span class="absolute top-1 left-1 bg-gradient-to-r from-yellow-300 to-amber-500 text-black text-[8px] font-black px-1.5 py-0.2 rounded-full shadow">👑でんせつ</span>'
+                                : `<span class="absolute top-1 left-1 bg-black/75 text-white text-[8px] font-bold px-1.5 rounded">${tm.label}</span>`}
                             ${selected ? `<span class="absolute top-1 right-1 bg-red-600 text-white border border-white text-[9px] font-black px-1.5 py-0.2 rounded-full shadow">${selIdx + 1}ばん!</span>` : ''}
+                            <span class="absolute bottom-1 right-1 bg-slate-950/85 text-sky-200 border border-sky-400/50 text-[8px] font-black px-1 rounded">わざ${p.moves.length}</span>
                         </div>
                         <div class="w-full bg-slate-950 py-1 px-1 text-center border-t border-white/15">
                             <div class="text-[10px] sm:text-xs font-black text-white truncate">${p.name}</div>
-                            <div class="text-[8.5px] font-bold text-amber-300 truncate">🌟${p.move}</div>
+                            <div class="text-[8.5px] font-bold text-amber-300 truncate">⚡${topMove.name}</div>
                         </div>
                     </button>
                 `;
@@ -967,17 +1125,19 @@
             if (state.draftingSide === 1 && needSecondDraft) {
                 playSfx('tap');
                 state.draftingSide = 2;
+                state.draftSearch = '';
+                document.getElementById('draftSearchInput').value = '';
+                document.getElementById('draftSearchClearBtn').classList.add('hidden');
                 renderDraftScreen();
                 return;
             }
 
             if (state.vsMode === 'cpu' && state.cpuPickMode === 'auto') {
-                // CPUチームを難易度＆ルールに応じて自動選出
                 let cpuPool = ROSTER;
                 if (state.rosterRule === 'legend_only' || state.cpuLevel === 'legend') {
                     cpuPool = ROSTER.filter(p => p.isLegend);
                 } else if (state.cpuLevel === 'easy') {
-                    cpuPool = ROSTER.filter(p => !p.isLegend);
+                    cpuPool = ROSTER.filter(p => p.category === 'cute' || (!p.isLegend && p.maxHp <= 220));
                 }
                 state.team2Ids = shuffle(cpuPool).slice(0, state.teamSize).map(p => p.id);
             }
@@ -986,20 +1146,46 @@
         }
 
         /* ==========================================================
-           6. バトル開始 ＆ ファイターインスタンス生成
+           6. バトル開始 ＆ ファイターインスタンス生成（全わざ完全保持！）
         ========================================================== */
-        function createFighterInstance(pokeId, isSecondPlayerLead = false) {
+        function createFighterInstance(pokeId, side, isSecondPlayerLead = false) {
             const base = ROSTER.find(p => p.id === pokeId) || ROSTER[0];
-            // 交互行動制で後攻側が不利にならないよう、2P/CPU先鋒に +15 HP ガードボーナス
             const bonusHp = isSecondPlayerLead ? 15 : 0;
             const totalHp = base.maxHp + bonusHp;
+
+            // 全習得わざの残り使用回数を個別管理！
+            const usesByMoveId = {};
+            base.moves.forEach(mid => {
+                const m = unpackMove(mid);
+                usesByMoveId[mid] = m.maxUses;
+            });
+
+            const customKey = `${side}_${base.id}`;
+            const quickMoveIds = state.customQuickMoves[customKey]
+                ? [...state.customQuickMoves[customKey]]
+                : [...base.defaultMoves];
+
             return {
                 base,
+                displayName: base.name,
+                displayTypes: [...base.types],
+                displaySprite: base.spriteImg,
                 hp: totalHp,
                 maxHp: totalHp,
                 fainted: false,
-                attackBoost: false,
-                moves: base.moves.map(m => ({ ...m, usesLeft: m.maxUses }))
+                atkStage: 0,      // -3 .. +3
+                defStage: 0,      // -3 .. +3
+                accStage: 0,      // -3 .. +3
+                evadeStage: 0,    // 0 .. +3
+                focusAim: false,  // こころのめ / きあいだめ
+                protecting: false,
+                lastProtected: false,
+                status: null,     // null | 'sleep' | 'paralyze' | 'dot'
+                sleepTurns: 0,
+                allMoveIds: [...base.moves],
+                levelMoveCount: base.levelMoveCount,
+                quickMoveIds,
+                usesByMoveId
             };
         }
 
@@ -1007,9 +1193,10 @@
             unlockAudio();
             document.getElementById('setupOverlay').classList.add('hidden');
             document.getElementById('victoryModal').classList.add('hidden');
+            document.getElementById('allMovesModal').classList.add('hidden');
 
-            state.p1Team = state.team1Ids.map(id => createFighterInstance(id, false));
-            state.p2Team = state.team2Ids.map((id, i) => createFighterInstance(id, i === 0));
+            state.p1Team = state.team1Ids.map(id => createFighterInstance(id, 1, false));
+            state.p2Team = state.team2Ids.map((id, i) => createFighterInstance(id, 2, i === 0));
             state.p1Idx = 0;
             state.p2Idx = 0;
             state.turnSide = 1;
@@ -1020,7 +1207,7 @@
 
             resizeBattleFxCanvas();
             refreshBattleStageUI(true, true);
-            setBattleLog(`⚔️ いけっ ${getP1().base.name}！ あいては ${getP2().base.name} だ！！`);
+            setBattleLog(`⚔️ いけっ ${getP1().displayName}！ あいては ${getP2().displayName} だ！！`);
             playCry(getP1().base);
             renderCommandDeck();
         }
@@ -1033,7 +1220,40 @@
         function getP2() { return state.p2Team[state.p2Idx]; }
 
         /* ==========================================================
-           7. バトル画面UI更新 ＆ コマンドデッキ描画
+           7. タイプ相性計算 ＆ リアルタイム命中率計算エンジン
+        ========================================================== */
+        function getTypeEffectiveness(moveTypeKey, defenderTypes) {
+            let mult = 1.0;
+            for (const dt of defenderTypes) {
+                const atkMeta = TYPES[moveTypeKey];
+                if (!atkMeta) continue;
+                if (atkMeta.immune && atkMeta.immune.includes(dt)) return 0;
+                if (atkMeta.strong && atkMeta.strong.includes(dt)) mult *= 1.42;
+                if (atkMeta.weak && atkMeta.weak.includes(dt)) mult *= 0.72;
+            }
+            return mult;
+        }
+
+        function computeEffectiveAccuracy(moveObj, attacker, defender) {
+            // 自分対象の補助技や必中攻撃技は 100% 必中（nullを返して「🎯ひっちゅう」表示）
+            if (moveObj.baseAcc === null) return null;
+            if (attacker && attacker.focusAim) return 100;
+
+            let acc = moveObj.baseAcc;
+            if (moveObj.effect === 'ohko') {
+                // 一撃必殺は回避ランクの影響を受けつつベース30%
+                const evPenalty = defender ? defender.evadeStage * 6 : 0;
+                return Math.max(15, Math.min(50, acc - evPenalty));
+            }
+            const atkAccMod = attacker ? attacker.accStage * 12 : 0;
+            const paraMod = (attacker && attacker.status === 'paralyze') ? -8 : 0;
+            const defEvadeMod = defender ? defender.evadeStage * 14 : 0;
+            acc = acc + atkAccMod + paraMod - defEvadeMod;
+            return Math.max(20, Math.min(98, Math.round(acc)));
+        }
+
+        /* ==========================================================
+           8. バトル画面UI更新 ＆ コマンドデッキ描画
         ========================================================== */
         function hpBarColorClass(pct) {
             if (pct > 50) return 'from-emerald-400 to-lime-400';
@@ -1041,48 +1261,75 @@
             return 'from-red-600 to-rose-500 animate-pulse';
         }
 
+        function renderFighterBadges(fighter, statusElId, buffRowId) {
+            const stEl = document.getElementById(statusElId);
+            if (!fighter.status) {
+                stEl.classList.add('hidden');
+            } else {
+                stEl.classList.remove('hidden');
+                if (fighter.status === 'sleep') {
+                    stEl.className = 'text-[9px] font-black px-1.5 rounded-full bg-indigo-400 text-black shrink-0';
+                    stEl.textContent = '💤ねむり';
+                } else if (fighter.status === 'paralyze') {
+                    stEl.className = 'text-[9px] font-black px-1.5 rounded-full bg-yellow-300 text-black shrink-0';
+                    stEl.textContent = '⚡まひ';
+                } else if (fighter.status === 'dot') {
+                    stEl.className = 'text-[9px] font-black px-1.5 rounded-full bg-purple-500 text-white shrink-0';
+                    stEl.textContent = '🔥スリップ';
+                }
+            }
+
+            const pills = [];
+            if (fighter.atkStage > 0) pills.push(`<span class="bg-orange-500 text-white text-[9px] font-black px-1.5 py-0.2 rounded-full border border-white">🔥こうげき+${fighter.atkStage}</span>`);
+            if (fighter.atkStage < 0) pills.push(`<span class="bg-slate-700 text-slate-200 text-[9px] font-bold px-1.5 py-0.2 rounded-full">⬇️こうげき${fighter.atkStage}</span>`);
+            if (fighter.defStage > 0) pills.push(`<span class="bg-sky-500 text-black text-[9px] font-black px-1.5 py-0.2 rounded-full border border-white">🛡️まもり+${fighter.defStage}</span>`);
+            if (fighter.evadeStage > 0) pills.push(`<span class="bg-cyan-300 text-black text-[9px] font-black px-1.5 py-0.2 rounded-full border border-white">💨かいひ+${fighter.evadeStage}</span>`);
+            if (fighter.focusAim) pills.push(`<span class="bg-yellow-300 text-black text-[9px] font-black px-1.5 py-0.2 rounded-full border border-white">🎯ねらいすまし!</span>`);
+            if (fighter.protecting) pills.push(`<span class="bg-emerald-300 text-black text-[9px] font-black px-1.5 py-0.2 rounded-full border border-white">🛡️まもる!</span>`);
+            document.getElementById(buffRowId).innerHTML = pills.join('');
+        }
+
         function refreshBattleStageUI(summonAnim1 = false, summonAnim2 = false) {
             const f1 = getP1();
             const f2 = getP2();
 
             // 1P HUD
-            document.getElementById('p1ActiveName').textContent = f1.base.name;
-            document.getElementById('p1TypeBadge').textContent = f1.base.typeMeta.label;
+            document.getElementById('p1ActiveName').textContent = f1.displayName;
+            document.getElementById('p1TypeBadge').textContent = f1.displayTypes.map(t => (TYPES[t] || TYPES.normal).label).join('・');
             const pct1 = Math.max(0, Math.round((f1.hp / f1.maxHp) * 100));
             const bar1 = document.getElementById('p1HpBar');
             bar1.className = `h-full rounded-full bg-gradient-to-r ${hpBarColorClass(pct1)} transition-all duration-300`;
             bar1.style.width = `${pct1}%`;
             document.getElementById('p1HpText').textContent = `${f1.hp}/${f1.maxHp}`;
+            renderFighterBadges(f1, 'p1StatusPill', 'p1BuffRow');
 
             document.getElementById('p1PartyBalls').innerHTML = state.p1Team.map((m, idx) => {
-                if (m.fainted) return `<span class="text-[11px] opacity-30" title="${m.base.name} (おやすみ)">⚫</span>`;
-                if (idx === state.p1Idx) return `<span class="text-xs drop-shadow-[0_0_5px_#fde047]" title="${m.base.name}">🔴</span>`;
-                return `<span class="text-[11px]" title="${m.base.name}">🔴</span>`;
+                if (m.fainted) return `<span class="text-[11px] opacity-30" title="${m.displayName} (おやすみ)">⚫</span>`;
+                if (idx === state.p1Idx) return `<span class="text-xs drop-shadow-[0_0_5px_#fde047]" title="${m.displayName}">🔴</span>`;
+                return `<span class="text-[11px]" title="${m.displayName}">🔴</span>`;
             }).join('');
 
             // 2P HUD
-            document.getElementById('p2ActiveName').textContent = f2.base.name;
-            document.getElementById('p2TypeBadge').textContent = f2.base.typeMeta.label;
+            document.getElementById('p2ActiveName').textContent = f2.displayName;
+            document.getElementById('p2TypeBadge').textContent = f2.displayTypes.map(t => (TYPES[t] || TYPES.normal).label).join('・');
             const pct2 = Math.max(0, Math.round((f2.hp / f2.maxHp) * 100));
             const bar2 = document.getElementById('p2HpBar');
             bar2.className = `h-full rounded-full bg-gradient-to-r ${hpBarColorClass(pct2)} transition-all duration-300`;
             bar2.style.width = `${pct2}%`;
             document.getElementById('p2HpText').textContent = `${f2.hp}/${f2.maxHp}`;
+            renderFighterBadges(f2, 'p2StatusPill', 'p2BuffRow');
 
             document.getElementById('p2PartyBalls').innerHTML = state.p2Team.map((m, idx) => {
-                if (m.fainted) return `<span class="text-[11px] opacity-30" title="${m.base.name} (おやすみ)">⚫</span>`;
-                if (idx === state.p2Idx) return `<span class="text-xs drop-shadow-[0_0_5px_#fde047]" title="${m.base.name}">🔵</span>`;
-                return `<span class="text-[11px]" title="${m.base.name}">🔵</span>`;
+                if (m.fainted) return `<span class="text-[11px] opacity-30" title="${m.displayName} (おやすみ)">⚫</span>`;
+                if (idx === state.p2Idx) return `<span class="text-xs drop-shadow-[0_0_5px_#fde047]" title="${m.displayName}">🔵</span>`;
+                return `<span class="text-[11px]" title="${m.displayName}">🔵</span>`;
             }).join('');
 
             // スプライト更新
             const img1 = document.getElementById('p1SpriteImg');
             const img2 = document.getElementById('p2SpriteImg');
-            img1.src = `../${f1.base.spriteImg}`;
-            img2.src = `../${f2.base.spriteImg}`;
-
-            document.getElementById('p1BoostBadge').classList.toggle('hidden', !f1.attackBoost);
-            document.getElementById('p2BoostBadge').classList.toggle('hidden', !f2.attackBoost);
+            img1.src = `../${f1.displaySprite}`;
+            img2.src = `../${f2.displaySprite}`;
 
             const wrap1 = document.getElementById('p1MotionWrap');
             const wrap2 = document.getElementById('p2MotionWrap');
@@ -1104,21 +1351,33 @@
             document.getElementById('battleLogText').textContent = msg;
         }
 
-        function isSuperEffective(attackerFighter, defenderFighter) {
-            const strongList = attackerFighter.base.typeMeta.strongVs || [];
-            return strongList.includes(defenderFighter.base.typeKey);
+        function getMoveBtnColor(m) {
+            if (m.effect === 'ohko') return 'from-fuchsia-600 via-red-600 to-amber-500 text-white';
+            if (m.cat === 'T') {
+                if (m.effect === 'heal') return 'from-emerald-400 to-teal-600 text-black';
+                if (m.effect === 'evade_up' || m.effect === 'protect') return 'from-cyan-400 to-sky-600 text-black';
+                return 'from-indigo-500 to-purple-700 text-white';
+            }
+            if (m.power >= 95) return 'from-red-600 via-orange-500 to-amber-500 text-white';
+            if (m.power >= 70) return 'from-amber-400 to-orange-600 text-black';
+            return 'from-sky-500 to-blue-600 text-white';
         }
 
         function renderCommandDeck() {
             const pill = document.getElementById('turnBannerPill');
+            const allMovesBtn = document.getElementById('allMovesBtn');
+            const allMovesLbl = document.getElementById('allMovesBtnLabel');
             const switchBtn = document.getElementById('switchPokemonBtn');
             const movesGrid = document.getElementById('movesGrid');
 
-            // CPU思考中またはアニメ実行中
             if (state.busy || (state.turnSide === 2 && state.vsMode === 'cpu')) {
-                const actorLabel = state.turnSide === 1 ? `1P ${getP1().base.name}` : (state.vsMode === '2p' ? `2P ${getP2().base.name}` : `CPU ${getP2().base.name}`);
-                pill.className = 'px-3 py-0.5 rounded-full text-xs sm:text-sm font-black bg-slate-700 text-yellow-200 border border-yellow-400/50';
+                const actorLabel = state.turnSide === 1
+                    ? `1P ${getP1().displayName}`
+                    : (state.vsMode === '2p' ? `2P ${getP2().displayName}` : `CPU ${getP2().displayName}`);
+                pill.className = 'px-3 py-0.5 rounded-full text-[11px] sm:text-sm font-black bg-slate-700 text-yellow-200 border border-yellow-400/50';
                 pill.textContent = `⚡ ${actorLabel} アクションちゅう…！`;
+                allMovesBtn.disabled = true;
+                allMovesBtn.classList.add('opacity-50');
                 switchBtn.classList.add('hidden');
                 switchBtn.classList.remove('inline-flex');
                 movesGrid.querySelectorAll('button').forEach(b => { b.disabled = true; b.classList.add('opacity-55'); });
@@ -1132,9 +1391,13 @@
             const currentIdx = isP1 ? state.p1Idx : state.p2Idx;
 
             pill.className = isP1
-                ? 'px-3 py-0.5 rounded-full text-xs sm:text-sm font-black bg-gradient-to-r from-red-600 to-orange-500 text-white border-2 border-yellow-200 shadow'
-                : 'px-3 py-0.5 rounded-full text-xs sm:text-sm font-black bg-gradient-to-r from-sky-500 to-blue-600 text-white border-2 border-cyan-200 shadow';
-            pill.textContent = `👉 ${isP1 ? '1P' : '2P'} 『${attacker.base.name}』の ばん！ わざを えらんで タッチ！`;
+                ? 'px-3 py-0.5 rounded-full text-[11px] sm:text-sm font-black bg-gradient-to-r from-red-600 to-orange-500 text-white border-2 border-yellow-200 shadow'
+                : 'px-3 py-0.5 rounded-full text-[11px] sm:text-sm font-black bg-gradient-to-r from-sky-500 to-blue-600 text-white border-2 border-cyan-200 shadow';
+            pill.textContent = `👉 ${isP1 ? '1P' : '2P'} 『${attacker.displayName}』の ばん！ わざを えらぼう！`;
+
+            allMovesBtn.disabled = false;
+            allMovesBtn.classList.remove('opacity-50');
+            allMovesLbl.textContent = `すべての わざ (${attacker.allMoveIds.length}こ)`;
 
             const hasBenchAlive = team.some((m, idx) => idx !== currentIdx && !m.fainted);
             if (hasBenchAlive) {
@@ -1145,32 +1408,39 @@
                 switchBtn.classList.remove('inline-flex');
             }
 
-            const superEff = isSuperEffective(attacker, defender);
+            movesGrid.innerHTML = attacker.quickMoveIds.map(mid => {
+                const m = unpackMove(mid);
+                const tm = TYPES[m.typeKey] || TYPES.normal;
+                const usesLeft = attacker.usesByMoveId[mid] ?? m.maxUses;
+                const disabled = usesLeft <= 0;
+                const effAcc = computeEffectiveAccuracy(m, attacker, defender);
+                const accBadge = effAcc === null
+                    ? `<span class="bg-cyan-300 text-black text-[9px] font-black px-1.5 rounded-full shrink-0">🎯ひっちゅう</span>`
+                    : `<span class="bg-black/65 ${effAcc <= 60 ? 'text-rose-200' : 'text-sky-200'} text-[9px] font-black px-1.5 rounded-full shrink-0">🎯${effAcc}%</span>`;
 
-            movesGrid.innerHTML = attacker.moves.map((m, mIdx) => {
-                const disabled = m.usesLeft <= 0;
-                const usesTag = m.maxUses < 90
-                    ? `<span class="bg-black/65 text-yellow-200 text-[9px] sm:text-[10px] font-black px-1.5 py-0.2 rounded-full">あと${m.usesLeft}かい</span>`
-                    : `<span class="bg-black/40 text-white/90 text-[9px] sm:text-[10px] font-bold px-1.5 py-0.2 rounded-full">∞</span>`;
-                const effBadge = (!disabled && m.id !== 'heal' && superEff && m.id !== 'fast')
-                    ? `<span class="bg-yellow-300 text-black text-[9px] font-black px-1.5 rounded-full animate-pulse">💥ばつぐん!</span>`
-                    : '';
+                let effNote = '';
+                if (!disabled && m.cat !== 'T') {
+                    const mult = getTypeEffectiveness(m.typeKey, defender.displayTypes);
+                    if (mult === 0) effNote = `<span class="bg-slate-900 text-slate-300 text-[8.5px] font-black px-1 rounded">✖むこう</span>`;
+                    else if (mult > 1.1) effNote = `<span class="bg-yellow-300 text-black text-[8.5px] font-black px-1.5 rounded-full animate-pulse">💥ばつぐん!</span>`;
+                    else if (mult < 0.9) effNote = `<span class="bg-slate-800/90 text-slate-200 text-[8.5px] font-bold px-1 rounded">🛡️いまひとつ</span>`;
+                }
+
+                const usesStr = m.maxUses < 90 ? `あと${usesLeft}` : '∞';
 
                 return `
-                    <button onclick="executePlayerMove(${mIdx})" ${disabled ? 'disabled' : ''} class="relative rounded-2xl p-2 sm:p-2.5 border-2 transition text-left flex flex-col justify-between ${
+                    <button onclick="executePlayerMoveById(${mid})" ${disabled ? 'disabled' : ''} class="relative rounded-2xl p-2 sm:p-2.5 border-2 transition text-left flex flex-col justify-between ${
                         disabled
                             ? 'bg-slate-800 text-slate-500 border-slate-700 opacity-50'
-                            : `bg-gradient-to-br ${m.btnStyle} border-white shadow-lg active:scale-95 hover:brightness-110`
+                            : `bg-gradient-to-br ${getMoveBtnColor(m)} border-white shadow-lg active:scale-95 hover:brightness-110`
                     }">
                         <div class="flex items-center justify-between gap-1 w-full">
-                            <span class="text-xs sm:text-base font-black truncate">${m.icon} ${m.name}</span>
-                            ${usesTag}
+                            <span class="text-xs sm:text-sm md:text-base font-black truncate">${tm.emoji} ${m.name}</span>
+                            <span class="bg-black/50 text-white text-[8.5px] font-bold px-1.5 rounded-full shrink-0">${usesStr}</span>
                         </div>
                         <div class="flex items-center justify-between gap-1 mt-1">
-                            <span class="text-[9.5px] sm:text-[11px] font-bold opacity-95 truncate">
-                                ${m.id === 'heal' ? `HP+${m.healAmount} ＆ つぎ1.35ばい` : `いりょく ${m.power}`}
-                            </span>
-                            ${effBadge}
+                            <span class="text-[9px] sm:text-[10.5px] font-bold opacity-95 truncate">${describeMoveShort(m)}</span>
+                            <div class="flex items-center gap-1 shrink-0">${effNote}${accBadge}</div>
                         </div>
                     </button>
                 `;
@@ -1178,94 +1448,479 @@
         }
 
         /* ==========================================================
-           8. わざ実行・ダメージ計算・ビーム演出・撃破＆交代制御
+           9. 📖「すべてのわざ」網羅選択モーダル（バトル中＆ドラフト中対応）
+        ========================================================== */
+        function openBattleAllMovesModal() {
+            if (state.busy) return;
+            unlockAudio();
+            playSfx('tap');
+            state.modalMode = 'battle';
+            state.moveFilter = 'all';
+            state.moveSearch = '';
+            document.getElementById('moveSearchInput').value = '';
+            document.getElementById('moveSearchClearBtn').classList.add('hidden');
+            document.getElementById('allMovesModal').classList.remove('hidden');
+            renderAllMovesModalContent();
+        }
+
+        function openDraftMovesModal(pokeId) {
+            unlockAudio();
+            playSfx('tap');
+            state.modalMode = 'draft';
+            state.modalDraftPokeId = pokeId;
+            state.moveFilter = 'all';
+            state.moveSearch = '';
+            document.getElementById('moveSearchInput').value = '';
+            document.getElementById('moveSearchClearBtn').classList.add('hidden');
+            document.getElementById('allMovesModal').classList.remove('hidden');
+            renderAllMovesModalContent();
+        }
+
+        function closeAllMovesModal() {
+            playSfx('tap');
+            document.getElementById('allMovesModal').classList.add('hidden');
+            if (state.modalMode === 'battle') renderCommandDeck();
+            else renderDraftScreen();
+        }
+
+        function setMoveCatalogFilter(f) {
+            playSfx('tap');
+            state.moveFilter = f;
+            renderAllMovesModalContent();
+        }
+
+        function onMoveSearchInput(val) {
+            state.moveSearch = val;
+            document.getElementById('moveSearchClearBtn').classList.toggle('hidden', !val);
+            renderAllMovesModalContent();
+        }
+
+        function clearMoveSearch() {
+            state.moveSearch = '';
+            document.getElementById('moveSearchInput').value = '';
+            document.getElementById('moveSearchClearBtn').classList.add('hidden');
+            renderAllMovesModalContent();
+        }
+
+        function togglePinQuickMove(mid, ev) {
+            if (ev) ev.stopPropagation();
+            playSfx('tap');
+            let quickArr;
+            if (state.modalMode === 'battle') {
+                const fighter = state.turnSide === 1 ? getP1() : getP2();
+                quickArr = fighter.quickMoveIds;
+            } else {
+                const poke = ROSTER.find(p => p.id === state.modalDraftPokeId);
+                quickArr = getDraftCustomMoves(state.draftingSide, poke);
+            }
+
+            const existing = quickArr.indexOf(mid);
+            if (existing !== -1) {
+                if (quickArr.length > 1) quickArr.splice(existing, 1);
+            } else {
+                if (quickArr.length >= 4) quickArr.pop();
+                quickArr.unshift(mid);
+            }
+            renderAllMovesModalContent();
+        }
+
+        function onPickMoveFromModal(mid) {
+            if (state.modalMode === 'draft') {
+                togglePinQuickMove(mid, null);
+                return;
+            }
+            // バトル中：選んだ技を先頭クイック枠にも記憶して即座に発動！！
+            const fighter = state.turnSide === 1 ? getP1() : getP2();
+            if (!fighter.quickMoveIds.includes(mid)) {
+                if (fighter.quickMoveIds.length >= 4) fighter.quickMoveIds.pop();
+                fighter.quickMoveIds.unshift(mid);
+            }
+            document.getElementById('allMovesModal').classList.add('hidden');
+            executePlayerMoveById(mid);
+        }
+
+        function renderAllMovesModalContent() {
+            let pokeName = '';
+            let spriteSrc = '';
+            let allIds = [];
+            let lvlCount = 0;
+            let quickIds = [];
+            let attacker = null;
+            let defender = null;
+
+            if (state.modalMode === 'battle') {
+                const isP1 = state.turnSide === 1;
+                attacker = isP1 ? getP1() : getP2();
+                defender = isP1 ? getP2() : getP1();
+                pokeName = attacker.displayName;
+                spriteSrc = attacker.displaySprite;
+                allIds = attacker.allMoveIds;
+                lvlCount = attacker.levelMoveCount;
+                quickIds = attacker.quickMoveIds;
+                document.getElementById('modalPokeMovesSub').textContent =
+                    'つかいたい わざを タッチすると そのまま こうげきするよ！（⭐で よくつかうわくに ピンどめ！）';
+            } else {
+                const poke = ROSTER.find(p => p.id === state.modalDraftPokeId) || ROSTER[0];
+                pokeName = poke.name;
+                spriteSrc = poke.spriteImg;
+                allIds = poke.moves;
+                lvlCount = poke.levelMoveCount;
+                quickIds = getDraftCustomMoves(state.draftingSide, poke);
+                document.getElementById('modalPokeMovesSub').textContent =
+                    'おぼえる すべての わざ いちらん！ タッチすると よくつかう 4わくに いれられるよ！';
+            }
+
+            document.getElementById('modalPokeSprite').src = `../${spriteSrc}`;
+            document.getElementById('modalPokeMovesTitle').textContent =
+                `📖 ${pokeName} の すべての わざ（ぜん ${allIds.length} こ）`;
+
+            const filterDefs = [
+                { id: 'all',    lbl: `🌟 ぜんぶ (${allIds.length})` },
+                { id: 'level',  lbl: `⭐ おすすめ・きほん (${Math.min(allIds.length, Math.max(4, lvlCount))})` },
+                { id: 'atk',    lbl: '💥 こうげきわざ' },
+                { id: 'heavy',  lbl: '🔥 おおわざ' },
+                { id: 'sure',   lbl: '🎯 ひっちゅう・あてやすい' },
+                { id: 'status', lbl: '✨ へんか・かいふく' }
+            ];
+            document.getElementById('moveFilterTabs').innerHTML = filterDefs.map(f => {
+                const active = state.moveFilter === f.id;
+                return `
+                    <button onclick="setMoveCatalogFilter('${f.id}')" class="px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-black border-2 whitespace-nowrap transition active:scale-95 ${
+                        active ? 'bg-yellow-300 text-black border-white shadow' : 'bg-slate-900 text-slate-300 border-slate-700'
+                    }">${f.lbl}</button>
+                `;
+            }).join('');
+
+            const levelSet = new Set(allIds.slice(0, Math.max(4, lvlCount)));
+            const filteredIds = allIds.filter(mid => {
+                const m = unpackMove(mid);
+                if (state.moveFilter === 'level' && !levelSet.has(mid)) return false;
+                if (state.moveFilter === 'atk' && m.cat === 'T') return false;
+                if (state.moveFilter === 'heavy' && !(m.power >= 85 || m.effect === 'ohko')) return false;
+                if (state.moveFilter === 'sure' && !(m.baseAcc === null || m.baseAcc >= 92)) return false;
+                if (state.moveFilter === 'status' && m.cat !== 'T') return false;
+                if (state.moveSearch && !matchesKanaQuery(m.name, state.moveSearch)) return false;
+                return true;
+            });
+
+            const gridEl = document.getElementById('allMovesCatalogGrid');
+            if (filteredIds.length === 0) {
+                gridEl.innerHTML = `
+                    <div class="col-span-full py-10 text-center text-sm font-black text-slate-300">
+                        🔍 あてはまる わざが みつからなかったよ！ タブを「🌟ぜんぶ」にしてみてね！
+                    </div>
+                `;
+                return;
+            }
+
+            gridEl.innerHTML = filteredIds.map(mid => {
+                const m = unpackMove(mid);
+                const tm = TYPES[m.typeKey] || TYPES.normal;
+                const isPinned = quickIds.includes(mid);
+                const usesLeft = attacker ? (attacker.usesByMoveId[mid] ?? m.maxUses) : m.maxUses;
+                const disabled = state.modalMode === 'battle' && usesLeft <= 0;
+
+                const effAcc = computeEffectiveAccuracy(m, attacker, defender);
+                const accTag = effAcc === null
+                    ? `<span class="bg-cyan-300 text-black text-[9.5px] font-black px-1.5 py-0.2 rounded-full">🎯ひっちゅう</span>`
+                    : `<span class="bg-slate-950/80 ${effAcc <= 60 ? 'text-rose-300' : 'text-sky-200'} border border-white/20 text-[9.5px] font-black px-1.5 py-0.2 rounded-full">めいちゅう ${effAcc}%</span>`;
+
+                let effBadge = '';
+                if (defender && m.cat !== 'T') {
+                    const mult = getTypeEffectiveness(m.typeKey, defender.displayTypes);
+                    if (mult === 0) effBadge = `<span class="bg-slate-900 text-slate-400 text-[9px] font-black px-1.5 rounded">✖こうかなし</span>`;
+                    else if (mult > 1.1) effBadge = `<span class="bg-yellow-300 text-black text-[9px] font-black px-1.5 rounded-full">💥ばつぐん!</span>`;
+                    else if (mult < 0.9) effBadge = `<span class="bg-slate-800 text-slate-300 text-[9px] font-bold px-1.5 rounded">🛡️いまひとつ</span>`;
+                }
+
+                const usesLabel = m.maxUses < 90 ? `あと${usesLeft}かい` : '∞なんかいでも';
+
+                return `
+                    <div onclick="${disabled ? '' : `onPickMoveFromModal(${mid})`}" class="rounded-2xl p-2.5 border-2 transition flex flex-col justify-between gap-1.5 ${
+                        disabled
+                            ? 'bg-slate-900 text-slate-500 border-slate-800 opacity-45 cursor-not-allowed'
+                            : `bg-gradient-to-br ${getMoveBtnColor(m)} ${isPinned ? 'border-yellow-200 ring-2 ring-yellow-300' : 'border-white/80'} shadow-md cursor-pointer active:scale-[0.98] hover:brightness-110`
+                    }">
+                        <div class="flex items-center justify-between gap-1">
+                            <div class="flex items-center gap-1 min-w-0">
+                                <span class="text-sm sm:text-base font-black truncate">${tm.emoji} ${m.name}</span>
+                            </div>
+                            <div class="flex items-center gap-1 shrink-0">
+                                <span class="bg-black/55 text-white text-[9px] font-bold px-1.5 py-0.2 rounded-full">${tm.label}</span>
+                                <button onclick="togglePinQuickMove(${mid}, event)" class="w-6 h-6 rounded-full ${isPinned ? 'bg-yellow-300 text-black' : 'bg-black/50 text-white/70'} text-xs font-black flex items-center justify-center border border-white/50" title="よくつかう4わくに ピンどめ">
+                                    ⭐
+                                </button>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-between gap-1 flex-wrap">
+                            <span class="text-[10px] sm:text-xs font-extrabold">${describeMoveShort(m)}</span>
+                            <div class="flex items-center gap-1 ml-auto">
+                                ${effBadge}
+                                ${accTag}
+                                <span class="bg-black/45 text-white/95 text-[9px] font-bold px-1.5 rounded-full">${usesLabel}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        /* ==========================================================
+           10. わざ実行・命中＆外れ回避判定・ダメージ・補助効果エンジン
         ========================================================== */
         function showFloatingPopup(side, text, colorCls) {
             const layer = document.getElementById(side === 1 ? 'p1PopupLayer' : 'p2PopupLayer');
             const el = document.createElement('div');
-            el.className = `dmg-popup absolute left-1/2 top-1/3 px-3 py-1 rounded-2xl font-black text-base sm:text-2xl whitespace-nowrap border-2 border-white shadow-2xl ${colorCls}`;
+            el.className = `dmg-popup absolute left-1/2 top-1/3 px-3 py-1 rounded-2xl font-black text-sm sm:text-xl whitespace-nowrap border-2 border-white shadow-2xl ${colorCls}`;
             el.textContent = text;
             layer.appendChild(el);
-            setTimeout(() => el.remove(), 1200);
+            setTimeout(() => el.remove(), 1250);
         }
 
-        function executePlayerMove(moveIdx) {
+        function executePlayerMoveById(mid) {
             if (state.busy) return;
             unlockAudio();
-            runMoveTurn(state.turnSide, moveIdx);
+            runMoveTurn(state.turnSide, mid);
         }
 
-        function runMoveTurn(side, moveIdx) {
+        // deterministic test hook support (optional override for automated tests)
+        window.__FORCE_NEXT_HIT_ROLL = null;
+
+        function rollAccuracyHit(chancePct) {
+            if (chancePct === null || chancePct >= 100) return true;
+            if (typeof window.__FORCE_NEXT_HIT_ROLL === 'number') {
+                const v = window.__FORCE_NEXT_HIT_ROLL;
+                window.__FORCE_NEXT_HIT_ROLL = null;
+                return v < (chancePct / 100);
+            }
+            return (Math.random() * 100) < chancePct;
+        }
+
+        function runMoveTurn(side, moveId, isMetronomeChain = false) {
             state.busy = true;
             renderCommandDeck();
 
             const isP1 = side === 1;
+            const defSide = isP1 ? 2 : 1;
             const attacker = isP1 ? getP1() : getP2();
             const defender = isP1 ? getP2() : getP1();
-            const move = attacker.moves[moveIdx];
             const actorTag = isP1 ? '1P' : (state.vsMode === '2p' ? '2P' : 'CPU');
 
-            if (move.maxUses < 90) move.usesLeft = Math.max(0, move.usesLeft - 1);
+            // ターン開始時の自分の「まもる」解除
+            attacker.lastProtected = attacker.protecting;
+            attacker.protecting = false;
 
-            // 回復＆パワーアップ技
-            if (move.id === 'heal') {
-                playSfx('heal');
-                playCry(attacker.base);
-                const before = attacker.hp;
-                attacker.hp = Math.min(attacker.maxHp, attacker.hp + move.healAmount);
-                const gained = attacker.hp - before;
-                attacker.attackBoost = true;
+            // 1. ねむり状態チェック
+            if (!isMetronomeChain && attacker.status === 'sleep') {
+                if (attacker.sleepTurns > 0) {
+                    attacker.sleepTurns--;
+                    showFloatingPopup(side, '💤 ぐーぐー ねむっている…', 'bg-indigo-400 text-black');
+                    setBattleLog(`💤 ${actorTag} の ${attacker.displayName} は ぐっすり ねむっていて うごけない！`);
+                    refreshBattleStageUI();
+                    setTimeout(() => finishTurnAfterStatusChip(side), 1100);
+                    return;
+                } else {
+                    attacker.status = null;
+                    showFloatingPopup(side, '✨ めを さました！', 'bg-yellow-300 text-black');
+                    refreshBattleStageUI();
+                }
+            }
 
-                spawnHealSparkles(isP1 ? 0.25 : 0.75);
-                showFloatingPopup(side, `🍎 +${gained} HP ＆ パワーUP!`, 'bg-emerald-400 text-black');
-                setBattleLog(`🍎 ${actorTag} の ${attacker.base.name} は きのみを たべて HPかいふく ＆ パワーアップ！！`);
-                refreshBattleStageUI();
-
-                setTimeout(() => proceedNextTurn(), 1250);
+            // 2. まひしびれチェック (22%)
+            if (!isMetronomeChain && attacker.status === 'paralyze' && Math.random() < 0.22) {
+                showFloatingPopup(side, '⚡ しびれて うごけない！', 'bg-yellow-300 text-black');
+                setBattleLog(`⚡ ${actorTag} の ${attacker.displayName} は からだが しびれて うごけない！！`);
+                setTimeout(() => finishTurnAfterStatusChip(side), 1100);
                 return;
             }
 
-            // 攻撃技！
-            const isUlt = move.id === 'ult';
-            if (isUlt) {
-                const cutin = document.getElementById('ultimateCutin');
-                cutin.querySelector('div').textContent = `🌟 ${attacker.base.name} の『${move.name}』！！ 🌟`;
-                cutin.classList.remove('hidden');
-                setTimeout(() => cutin.classList.add('hidden'), 1200);
+            const move = unpackMove(moveId);
+            const tm = TYPES[move.typeKey] || TYPES.normal;
+
+            if (!isMetronomeChain && move.maxUses < 90) {
+                const cur = attacker.usesByMoveId[moveId] ?? move.maxUses;
+                attacker.usesByMoveId[moveId] = Math.max(0, cur - 1);
             }
 
-            setBattleLog(`⚡ ${actorTag} 『${attacker.base.name}』の ${move.name} こうげき！！`);
+            // 3. 特殊わざ：✨ゆびをふる（全718わざからランダム発動！）
+            if (move.effect === 'metronome') {
+                playSfx('buff');
+                playCry(attacker.base);
+                const pool = ALL_MOVE_IDS.filter(id => ![118, 144].includes(id));
+                const randMid = pool[Math.floor(Math.random() * pool.length)];
+                const randMove = unpackMove(randMid);
+                showFloatingPopup(side, `✨ ゆびをふる ➔ ${randMove.name}!`, 'bg-amber-300 text-black');
+                setBattleLog(`✨ ${attacker.displayName} は ゆびをふった！ なんと『${randMove.name}』が でた！！`);
+                setTimeout(() => runMoveTurn(side, randMid, true), 950);
+                return;
+            }
+
+            // 4. 特殊わざ：🟣へんしん（相手の姿と全わざをコピー！）
+            if (move.effect === 'transform') {
+                playSfx('buff');
+                playCry(defender.base);
+                attacker.displayName = `${attacker.base.name}(${defender.displayName})`;
+                attacker.displayTypes = [...defender.displayTypes];
+                attacker.displaySprite = defender.displaySprite;
+                attacker.allMoveIds = [...defender.allMoveIds];
+                attacker.quickMoveIds = [...defender.quickMoveIds];
+                defender.allMoveIds.forEach(id => {
+                    attacker.usesByMoveId[id] = 5;
+                });
+                spawnHealSparkles(isP1 ? 0.25 : 0.75);
+                showFloatingPopup(side, `🟣 ${defender.displayName} に へんしん!!`, 'bg-fuchsia-400 text-black');
+                setBattleLog(`🟣 すごい！！ ${attacker.base.name} は 『${defender.displayName}』の すがたと わざに へんしんした！！`);
+                refreshBattleStageUI(isP1, !isP1);
+                setTimeout(() => finishTurnAfterStatusChip(side), 1200);
+                return;
+            }
+
+            // 5. 特殊わざ：🐟はねる（コイキングなど！）
+            if (move.effect === 'splash') {
+                playCry(attacker.base);
+                playSfx('tap');
+                const wrap = document.getElementById(isP1 ? 'p1MotionWrap' : 'p2MotionWrap');
+                wrap.classList.remove('fighter-splash');
+                void wrap.offsetWidth;
+                wrap.classList.add('fighter-splash');
+                showFloatingPopup(side, '🐟 ピチピチ はねた！', 'bg-sky-300 text-black');
+                setBattleLog(`🐟 ${attacker.displayName} は ピチピチと げんきよく はねている… しかし なにも おこらない！！`);
+                setTimeout(() => {
+                    wrap.classList.remove('fighter-splash');
+                    finishTurnAfterStatusChip(side);
+                }, 1150);
+                return;
+            }
+
+            // 6. 自分対象の補助・回復技（外れない）
+            if (move.cat === 'T' && ['heal', 'atk_up', 'def_up', 'evade_up', 'focus_aim', 'protect'].includes(move.effect)) {
+                handleSelfStatusMove(side, attacker, move);
+                return;
+            }
+
+            // 7. 相手対象の技：攻撃モーション開始！
+            const isBigMove = move.power >= 95 || move.effect === 'ohko';
+            if (isBigMove) {
+                const cutin = document.getElementById('ultimateCutin');
+                cutin.querySelector('div').textContent = `🌟 ${attacker.displayName} の『${move.name}』！！ 🌟`;
+                cutin.classList.remove('hidden');
+                setTimeout(() => cutin.classList.add('hidden'), 1150);
+            }
+
+            setBattleLog(`⚡ ${actorTag} 『${attacker.displayName}』の ${move.name}！！`);
             playCry(attacker.base);
             playSfx('beam');
 
-            // 攻撃側の突進アニメ ＋ ビーム発射
             const atkWrap = document.getElementById(isP1 ? 'p1MotionWrap' : 'p2MotionWrap');
             const lungeCls = isP1 ? 'attack-lunge-p1' : 'attack-lunge-p2';
             atkWrap.classList.remove(lungeCls);
             void atkWrap.offsetWidth;
             atkWrap.classList.add(lungeCls);
 
-            launchBeamEffect(isP1, attacker.base.typeMeta.fxColor, isUlt);
+            // 相手が「まもる」中かどうか、およびタイプ無効・命中判定！
+            const typeMult = move.cat !== 'T' ? getTypeEffectiveness(move.typeKey, defender.displayTypes) : 1.0;
+            const effAcc = computeEffectiveAccuracy(move, attacker, defender);
+            const didHit = !defender.protecting && (typeMult > 0) && rollAccuracyHit(effAcc);
 
-            // 着弾タイミング (380ms後)
+            // 外れる場合はビームが相手の脇へ逸れる演出！
+            launchBeamEffect(isP1, tm.fx, isBigMove, !didHit && !defender.protecting && typeMult > 0);
+
             setTimeout(() => {
-                const superEff = (move.id !== 'fast') && isSuperEffective(attacker, defender);
-                const isCrit = Math.random() < (move.critRate || 0.12);
-                const randVar = 0.94 + Math.random() * 0.13;
-                let dmg = move.power * randVar;
-                if (superEff) dmg *= 1.35;
-                if (isCrit) dmg *= 1.22;
-                if (attacker.attackBoost) {
-                    dmg *= 1.35;
-                    attacker.attackBoost = false;
+                // パターンA：相手の「🛡️まもる / みきり」で防がれた！
+                if (defender.protecting) {
+                    defender.protecting = false;
+                    playSfx('buff');
+                    showFloatingPopup(defSide, '🛡️ まもって ふせいだ！', 'bg-emerald-300 text-black');
+                    setBattleLog(`🛡️ ${defender.displayName} は こうげきを かんぺきに まもりきった！！`);
+                    refreshBattleStageUI();
+                    setTimeout(() => {
+                        atkWrap.classList.remove(lungeCls);
+                        finishTurnAfterStatusChip(side);
+                    }, 800);
+                    return;
                 }
-                const finalDmg = Math.max(18, Math.round(dmg));
+
+                // パターンB：タイプ相性で「✖こうかが ない」！
+                if (typeMult === 0) {
+                    playSfx('miss');
+                    showFloatingPopup(defSide, '✖ こうかが ない…！', 'bg-slate-700 text-white');
+                    setBattleLog(`🛡️ ${defender.displayName} には こうかが ない みたいだ…！！`);
+                    setTimeout(() => {
+                        atkWrap.classList.remove(lungeCls);
+                        finishTurnAfterStatusChip(side);
+                    }, 850);
+                    return;
+                }
+
+                // パターンC：💨 技が外れた！！（相手がひらりとステップ回避！）
+                if (!didHit) {
+                    attacker.focusAim = false;
+                    playSfx('miss');
+                    spawnDodgeWind(!isP1);
+
+                    const defWrap = document.getElementById(isP1 ? 'p2MotionWrap' : 'p1MotionWrap');
+                    const dodgeCls = isP1 ? 'fighter-dodge-p2' : 'fighter-dodge-p1';
+                    defWrap.classList.remove(dodgeCls);
+                    void defWrap.offsetWidth;
+                    defWrap.classList.add(dodgeCls);
+
+                    showFloatingPopup(defSide, '💨 ひらり！ はずれた！！', 'bg-sky-300 text-black');
+                    setBattleLog(`💨 おっと！ ${defender.displayName} は すばやく かわした！ 『${move.name}』は はずれた！！`);
+                    refreshBattleStageUI();
+
+                    setTimeout(() => {
+                        atkWrap.classList.remove(lungeCls);
+                        defWrap.classList.remove(dodgeCls);
+                        finishTurnAfterStatusChip(side);
+                    }, 820);
+                    return;
+                }
+
+                // パターンD：命中！！（相手への変化技 or ダメージ技）
+                if (move.cat === 'T') {
+                    atkWrap.classList.remove(lungeCls);
+                    handleEnemyStatusMoveHit(side, defSide, attacker, defender, move);
+                    return;
+                }
+
+                // ダメージ計算！
+                let finalDmg = 0;
+                let isCrit = false;
+
+                if (move.effect === 'ohko') {
+                    finalDmg = defender.hp;
+                } else if (move.effect === 'half_hp') {
+                    finalDmg = Math.max(15, Math.ceil(defender.hp / 2));
+                } else {
+                    let basePower = move.power;
+                    if (move.effect === 'pinch_atk') {
+                        const hpRatio = attacker.hp / attacker.maxHp;
+                        basePower = hpRatio < 0.25 ? 135 : (hpRatio < 0.5 ? 100 : 65);
+                    }
+                    // 威力をキッズバトルの200〜260HP帯に気持ちよくスケーリング
+                    let scaled = (basePower * 0.64 + 10) * (attacker.base.atkMult / defender.base.defMult);
+                    // タイプ一致ボーナス (STAB)
+                    if (attacker.displayTypes.includes(move.typeKey)) scaled *= 1.18;
+                    // タイプ相性
+                    scaled *= typeMult;
+                    // 攻撃・防御ランク補正
+                    const stageMult = (1 + Math.max(-0.45, attacker.atkStage * 0.28)) / (1 + Math.max(-0.45, defender.defStage * 0.24));
+                    scaled *= stageMult;
+                    // 急所判定
+                    isCrit = attacker.focusAim || (Math.random() < 0.12);
+                    if (isCrit) scaled *= 1.25;
+                    attacker.focusAim = false;
+
+                    scaled *= (0.94 + Math.random() * 0.12);
+                    finalDmg = Math.max(12, Math.round(scaled));
+                }
+
                 defender.hp = Math.max(0, defender.hp - finalDmg);
 
-                playSfx(isUlt ? 'ult_hit' : 'hit');
-                spawnImpactExplosion(!isP1, attacker.base.typeMeta.fxColor, isUlt ? 48 : 26);
+                playSfx((isBigMove || move.effect === 'ohko' || typeMult > 1.1) ? 'ult_hit' : 'hit');
+                spawnImpactExplosion(!isP1, tm.fx, (isBigMove || move.effect === 'ohko') ? 48 : 26);
 
-                if (isUlt || superEff) {
+                if (isBigMove || typeMult > 1.1 || move.effect === 'ohko') {
                     const arena = document.getElementById('arenaStage');
                     arena.classList.remove('arena-shake');
                     void arena.offsetWidth;
@@ -1277,16 +1932,46 @@
                 void defWrap.offsetWidth;
                 defWrap.classList.add('fighter-damaged');
 
-                const defSide = isP1 ? 2 : 1;
-                const badgeTxt = superEff ? `💥-${finalDmg} ばつぐん!!` : (isCrit ? `⚡-${finalDmg} きゅうしょ!` : `-${finalDmg}!!`);
-                const badgeCol = superEff ? 'bg-gradient-to-r from-yellow-300 to-red-500 text-black' : 'bg-red-600 text-white';
-                showFloatingPopup(defSide, badgeTxt, badgeCol);
+                let popupTxt = `-${finalDmg}!!`;
+                let popupCol = 'bg-red-600 text-white';
+                if (move.effect === 'ohko') {
+                    popupTxt = `💥-${finalDmg} いちげきひっさつ!!`;
+                    popupCol = 'bg-gradient-to-r from-yellow-300 via-red-500 to-fuchsia-600 text-white';
+                } else if (typeMult > 1.1) {
+                    popupTxt = `💥-${finalDmg} ばつぐん!!`;
+                    popupCol = 'bg-gradient-to-r from-yellow-300 to-red-500 text-black';
+                } else if (typeMult < 0.9) {
+                    popupTxt = `🛡️-${finalDmg} いまひとつ`;
+                    popupCol = 'bg-slate-700 text-slate-100';
+                } else if (isCrit) {
+                    popupTxt = `⚡-${finalDmg} きゅうしょ!`;
+                    popupCol = 'bg-amber-400 text-black';
+                }
+                showFloatingPopup(defSide, popupTxt, popupCol);
 
-                let extraNote = '';
-                if (superEff) extraNote = ' こうかは ばつぐんだ！！';
-                else if (isCrit) extraNote = ' きゅうしょに あたった！！';
-                setBattleLog(`💥 ${defender.base.name} に ${finalDmg} の ダメージ！！${extraNote}`);
+                // 追加効果（HP吸収 / 反動 / 攻撃アップ）
+                let subLog = '';
+                if (move.effect === 'ohko') subLog = ' いちげき ひっさつだ！！';
+                else if (typeMult > 1.1) subLog = ' こうかは ばつぐんだ！！';
+                else if (typeMult < 0.9) subLog = ' こうかは いまひとつの ようだ…';
+                else if (isCrit) subLog = ' きゅうしょに あたった！！';
 
+                if (move.effect === 'drain' && attacker.hp > 0) {
+                    const healAmt = Math.max(12, Math.round(finalDmg * 0.5));
+                    attacker.hp = Math.min(attacker.maxHp, attacker.hp + healAmt);
+                    spawnHealSparkles(isP1 ? 0.25 : 0.75);
+                    showFloatingPopup(side, `💚+${healAmt} かいふく!`, 'bg-emerald-400 text-black');
+                    subLog += ` HPを ${healAmt} すいとった！`;
+                } else if (move.effect === 'recoil' && attacker.hp > 1) {
+                    const rec = Math.max(8, Math.min(attacker.hp - 1, Math.round(finalDmg * 0.2)));
+                    attacker.hp -= rec;
+                    subLog += `（はんどう -${rec}）`;
+                } else if (move.effect === 'atk_boost') {
+                    attacker.atkStage = Math.min(3, attacker.atkStage + 1);
+                    subLog += ' こうげきパワーも アップ！';
+                }
+
+                setBattleLog(`💥 ${defender.displayName} に ${finalDmg} の ダメージ！！${subLog}`);
                 refreshBattleStageUI();
 
                 setTimeout(() => {
@@ -1295,10 +1980,130 @@
                     if (defender.hp <= 0) {
                         handleFighterFainted(defSide);
                     } else {
-                        proceedNextTurn();
+                        finishTurnAfterStatusChip(side);
                     }
-                }, 720);
+                }, 740);
             }, 380);
+        }
+
+        function handleSelfStatusMove(side, attacker, move) {
+            const isP1 = side === 1;
+            playCry(attacker.base);
+
+            if (move.effect === 'heal') {
+                playSfx('heal');
+                const before = attacker.hp;
+                const amt = Math.round(attacker.maxHp * 0.50);
+                attacker.hp = Math.min(attacker.maxHp, attacker.hp + amt);
+                attacker.status = null;
+                const gained = attacker.hp - before;
+                spawnHealSparkles(isP1 ? 0.25 : 0.75);
+                showFloatingPopup(side, `🍎 +${gained} HP かいふく!`, 'bg-emerald-400 text-black');
+                setBattleLog(`🍎 ${attacker.displayName} の『${move.name}』！ HPが かいふくした！！`);
+            } else if (move.effect === 'atk_up') {
+                playSfx('buff');
+                attacker.atkStage = Math.min(3, attacker.atkStage + 1);
+                spawnHealSparkles(isP1 ? 0.25 : 0.75);
+                showFloatingPopup(side, '🔥 こうげきパワー UP!!', 'bg-orange-400 text-black');
+                setBattleLog(`🔥 ${attacker.displayName} の『${move.name}』！ こうげきパワーが ぐーんと あがった！！`);
+            } else if (move.effect === 'def_up') {
+                playSfx('buff');
+                attacker.defStage = Math.min(3, attacker.defStage + 1);
+                spawnHealSparkles(isP1 ? 0.25 : 0.75);
+                showFloatingPopup(side, '🛡️ まもりパワー UP!!', 'bg-sky-300 text-black');
+                setBattleLog(`🛡️ ${attacker.displayName} の『${move.name}』！ まもりが かたくなった！！`);
+            } else if (move.effect === 'evade_up') {
+                playSfx('buff');
+                attacker.evadeStage = Math.min(3, attacker.evadeStage + 1);
+                spawnDodgeWind(isP1);
+                showFloatingPopup(side, '💨 かいひパワー UP!!', 'bg-cyan-300 text-black');
+                setBattleLog(`💨 ${attacker.displayName} の『${move.name}』！ すばやく ぶんしんして わざを かわしやすく なった！！`);
+            } else if (move.effect === 'focus_aim') {
+                playSfx('buff');
+                attacker.focusAim = true;
+                spawnHealSparkles(isP1 ? 0.25 : 0.75);
+                showFloatingPopup(side, '🎯 つぎのわざ ひっちゅう!!', 'bg-yellow-300 text-black');
+                setBattleLog(`🎯 ${attacker.displayName} の『${move.name}』！ つぎの こうげきが かならず あたるぞ！！`);
+            } else if (move.effect === 'protect') {
+                if (attacker.lastProtected && Math.random() < 0.6) {
+                    playSfx('miss');
+                    showFloatingPopup(side, '💦 うまく きまらなかった！', 'bg-slate-600 text-white');
+                    setBattleLog(`💦 れんぞくで つかったので 『${move.name}』は うまく きまらなかった！`);
+                } else {
+                    playSfx('buff');
+                    attacker.protecting = true;
+                    showFloatingPopup(side, '🛡️ まもりの たいせい！', 'bg-emerald-300 text-black');
+                    setBattleLog(`🛡️ ${attacker.displayName} は 『${move.name}』で まもりの たいせいに はいった！！`);
+                }
+            }
+
+            refreshBattleStageUI();
+            setTimeout(() => finishTurnAfterStatusChip(side), 1050);
+        }
+
+        function handleEnemyStatusMoveHit(side, defSide, attacker, defender, move) {
+            playSfx('hit');
+
+            if (move.effect === 'sleep') {
+                defender.status = 'sleep';
+                defender.sleepTurns = 1;
+                showFloatingPopup(defSide, '💤 ねむってしまった！', 'bg-indigo-400 text-black');
+                setBattleLog(`💤 ${defender.displayName} は 『${move.name}』で すやすや ねむってしまった！！`);
+            } else if (move.effect === 'paralyze') {
+                defender.status = 'paralyze';
+                showFloatingPopup(defSide, '⚡ まひして しびれた！', 'bg-yellow-300 text-black');
+                setBattleLog(`⚡ ${defender.displayName} は まひして わざが あたりにくく なった！！`);
+            } else if (move.effect === 'dot') {
+                defender.status = 'dot';
+                showFloatingPopup(defSide, '🔥 スリップダメージ！', 'bg-purple-500 text-white');
+                setBattleLog(`🔥 ${defender.displayName} は 『${move.name}』で まいターン ダメージを うけるように なった！！`);
+            } else if (move.effect === 'acc_down') {
+                defender.accStage = Math.max(-3, defender.accStage - 1);
+                showFloatingPopup(defSide, '💨 めいちゅう ダウン！', 'bg-sky-300 text-black');
+                setBattleLog(`💨 ${defender.displayName} の めいちゅうりつが さがって わざが はずれやすく なった！！`);
+            } else if (move.effect === 'whirlwind') {
+                const defTeam = defSide === 1 ? state.p1Team : state.p2Team;
+                const curIdx = defSide === 1 ? state.p1Idx : state.p2Idx;
+                const bench = defTeam.map((m, i) => (!m.fainted && i !== curIdx ? i : -1)).filter(i => i !== -1);
+                if (bench.length > 0) {
+                    const nextIdx = bench[Math.floor(Math.random() * bench.length)];
+                    if (defSide === 1) state.p1Idx = nextIdx;
+                    else state.p2Idx = nextIdx;
+                    const pulled = defSide === 1 ? getP1() : getP2();
+                    refreshBattleStageUI(defSide === 1, defSide === 2);
+                    playCry(pulled.base);
+                    setBattleLog(`🌪️ 『${move.name}』で ふきとばされ、『${pulled.displayName}』が ひきずりだされた！！`);
+                    setTimeout(() => finishTurnAfterStatusChip(side), 1000);
+                    return;
+                } else {
+                    defender.defStage = Math.max(-3, defender.defStage - 1);
+                    showFloatingPopup(defSide, '⬇️ まもり ダウン！', 'bg-amber-400 text-black');
+                    setBattleLog(`🌪️ ひかえが いないので ${defender.displayName} の まもりを さげた！`);
+                }
+            } else {
+                defender.defStage = Math.max(-3, defender.defStage - 1);
+                defender.atkStage = Math.max(-3, defender.atkStage - 1);
+                showFloatingPopup(defSide, '⬇️ パワー ダウン！', 'bg-amber-300 text-black');
+                setBattleLog(`⬇️ 『${move.name}』で ${defender.displayName} の こうげきと まもりが さがった！！`);
+            }
+
+            refreshBattleStageUI();
+            setTimeout(() => finishTurnAfterStatusChip(side), 1000);
+        }
+
+        function finishTurnAfterStatusChip(actedSide) {
+            const actor = actedSide === 1 ? getP1() : getP2();
+            if (actor.status === 'dot' && actor.hp > 0 && !actor.fainted) {
+                const chip = Math.max(10, Math.round(actor.maxHp * 0.10));
+                actor.hp = Math.max(0, actor.hp - chip);
+                showFloatingPopup(actedSide, `🔥-${chip}`, 'bg-purple-600 text-white');
+                refreshBattleStageUI();
+                if (actor.hp <= 0) {
+                    setTimeout(() => handleFighterFainted(actedSide), 500);
+                    return;
+                }
+            }
+            proceedNextTurn();
         }
 
         function handleFighterFainted(faintedSide) {
@@ -1308,7 +2113,7 @@
 
             const defImg = document.getElementById(isP1Fainted ? 'p1SpriteImg' : 'p2SpriteImg');
             defImg.classList.add('fighter-fainted');
-            setBattleLog(`💫 ${faintedFighter.base.name} は たおれた！！`);
+            setBattleLog(`💫 ${faintedFighter.displayName} は たおれた！！`);
             refreshBattleStageUI();
 
             const team = isP1Fainted ? state.p1Team : state.p2Team;
@@ -1318,19 +2123,17 @@
                 defImg.classList.remove('fighter-fainted');
 
                 if (aliveIndices.length === 0) {
-                    // 勝敗決定！！
                     const winnerSide = isP1Fainted ? 2 : 1;
                     showVictoryFinale(winnerSide);
                     return;
                 }
 
-                // CPU側が倒れた場合は自動で次のポケモンを繰り出す
                 if (!isP1Fainted && state.vsMode === 'cpu') {
                     state.p2Idx = aliveIndices[0];
                     const nextCpu = getP2();
                     refreshBattleStageUI(false, true);
                     playCry(nextCpu.base);
-                    setBattleLog(`🤖 コンピューターは 『${nextCpu.base.name}』を くりだした！！`);
+                    setBattleLog(`🤖 コンピューターは 『${nextCpu.displayName}』を くりだした！！`);
                     setTimeout(() => {
                         state.turnSide = 1;
                         state.busy = false;
@@ -1339,14 +2142,13 @@
                     return;
                 }
 
-                // 残りが1匹だけなら自動で繰り出す！2匹以上なら好きなポケモンを選べる！
                 if (aliveIndices.length === 1) {
                     if (isP1Fainted) state.p1Idx = aliveIndices[0];
                     else state.p2Idx = aliveIndices[0];
                     const nextF = isP1Fainted ? getP1() : getP2();
                     refreshBattleStageUI(isP1Fainted, !isP1Fainted);
                     playCry(nextF.base);
-                    setBattleLog(`🔴 いけっ！！ 『${nextF.base.name}』！！`);
+                    setBattleLog(`🔴 いけっ！！ 『${nextF.displayName}』！！`);
                     setTimeout(() => {
                         state.turnSide = faintedSide;
                         state.busy = false;
@@ -1378,31 +2180,58 @@
                 const cpu = getP2();
                 const target = getP1();
 
-                // CPU AI（かんたん・ふつう・でんせつチャンピオン）
-                let chosenIdx = 0;
-                const canHeal = cpu.moves[3].usesLeft > 0 && cpu.hp <= cpu.maxHp * 0.38;
-                const canUlt = cpu.moves[2].usesLeft > 0;
+                // CPUもそのポケモンが覚える「すべてのわざ」の中から難易度に応じて多彩に選択！
+                const usableIds = cpu.allMoveIds.filter(mid => {
+                    const m = unpackMove(mid);
+                    const left = cpu.usesByMoveId[mid] ?? m.maxUses;
+                    return left > 0;
+                });
+                const poolIds = usableIds.length > 0 ? usableIds : [cpu.allMoveIds[0]];
+
+                let chosenMid = poolIds[0];
+                const healMoves = poolIds.filter(id => unpackMove(id).effect === 'heal');
+                const atkMoves = poolIds.filter(id => {
+                    const m = unpackMove(id);
+                    return m.cat !== 'T' && getTypeEffectiveness(m.typeKey, target.displayTypes) > 0;
+                });
 
                 if (state.cpuLevel === 'easy') {
-                    chosenIdx = Math.random() < 0.65 ? 0 : 1;
-                    if (canUlt && Math.random() < 0.25) chosenIdx = 2;
+                    // かんたん：幅広い技から気まぐれに選択
+                    const subPool = poolIds.slice(0, Math.min(12, poolIds.length));
+                    chosenMid = subPool[Math.floor(Math.random() * subPool.length)];
                 } else if (state.cpuLevel === 'normal') {
-                    if (canHeal && Math.random() < 0.5) chosenIdx = 3;
-                    else if (canUlt && Math.random() < 0.45) chosenIdx = 2;
-                    else chosenIdx = Math.random() < 0.6 ? 1 : 0;
+                    if (healMoves.length > 0 && cpu.hp < cpu.maxHp * 0.35 && Math.random() < 0.45) {
+                        chosenMid = healMoves[0];
+                    } else if (atkMoves.length > 0 && Math.random() < 0.8) {
+                        const topAtk = atkMoves.slice(0, Math.min(6, atkMoves.length));
+                        chosenMid = topAtk[Math.floor(Math.random() * topAtk.length)];
+                    } else {
+                        chosenMid = poolIds[Math.floor(Math.random() * Math.min(10, poolIds.length))];
+                    }
                 } else {
-                    // でんせつチャンピオンAI
-                    if (canHeal && target.hp > 65) chosenIdx = 3;
-                    else if (canUlt) chosenIdx = 2;
-                    else chosenIdx = isSuperEffective(cpu, target) ? 1 : (Math.random() < 0.75 ? 1 : 0);
+                    // 👑でんせつAI：相性抜群＆期待ダメージが高い技をスマートに選ぶ！
+                    if (healMoves.length > 0 && cpu.hp < cpu.maxHp * 0.38 && Math.random() < 0.6) {
+                        chosenMid = healMoves[0];
+                    } else if (atkMoves.length > 0) {
+                        const scored = atkMoves.map(id => {
+                            const m = unpackMove(id);
+                            const mult = getTypeEffectiveness(m.typeKey, target.displayTypes);
+                            const acc = (computeEffectiveAccuracy(m, cpu, target) ?? 100) / 100;
+                            const p = m.effect === 'ohko' ? 140 : m.power;
+                            const stab = cpu.displayTypes.includes(m.typeKey) ? 1.18 : 1.0;
+                            return { id, score: p * mult * stab * acc };
+                        }).sort((a, b) => b.score - a.score);
+                        const pickFrom = scored.slice(0, Math.min(2, scored.length));
+                        chosenMid = pickFrom[Math.floor(Math.random() * pickFrom.length)].id;
+                    }
                 }
 
-                runMoveTurn(2, chosenIdx);
+                runMoveTurn(2, chosenMid);
             }, 850);
         }
 
         /* ==========================================================
-           9. 🔄 ポケモン交代モーダル
+           11. 🔄 ポケモン交代モーダル
         ========================================================== */
         function openSwitchModal(isForced = false) {
             const side = isForced ? state.forcedSwitchSide : state.turnSide;
@@ -1421,9 +2250,9 @@
                     <button onclick="selectSwitchPokemon(${side}, ${idx})" ${disabled ? 'disabled' : ''} class="p-3 rounded-2xl border-2 text-left flex items-center gap-2.5 transition ${
                         disabled ? 'bg-slate-800/60 border-slate-700 opacity-45' : 'bg-slate-800 hover:bg-slate-700 border-emerald-400 active:scale-95 shadow-lg'
                     }">
-                        <img src="../${m.base.spriteImg}" alt="${m.base.name}" class="w-12 h-12 object-contain">
+                        <img src="../${m.displaySprite}" alt="${m.displayName}" class="w-12 h-12 object-contain">
                         <div class="min-w-0 flex-1">
-                            <div class="text-xs sm:text-sm font-black text-white truncate">${m.base.name}</div>
+                            <div class="text-xs sm:text-sm font-black text-white truncate">${m.displayName}</div>
                             <div class="text-[10px] font-bold text-yellow-300">HP ${m.hp}/${m.maxHp} ${m.fainted ? '（おやすみ）' : (isCur ? '（バトルちゅう）' : '')}</div>
                             <div class="w-full h-2 bg-slate-950 rounded-full overflow-hidden mt-1">
                                 <div class="h-full bg-emerald-400" style="width:${pct}%"></div>
@@ -1452,15 +2281,13 @@
             const switched = side === 1 ? getP1() : getP2();
             refreshBattleStageUI(side === 1, side === 2);
             playCry(switched.base);
-            setBattleLog(`🔴 ゆけっ！！ 『${switched.base.name}』！！`);
+            setBattleLog(`🔴 ゆけっ！！ 『${switched.displayName}』！！`);
 
             if (wasForced) {
-                // 倒れたあとの死に出し交代はそのまま自分のターンから再開！
                 state.turnSide = side;
                 state.busy = false;
                 renderCommandDeck();
             } else {
-                // 手動交代は1ターン消費して相手ターンへ
                 state.busy = true;
                 renderCommandDeck();
                 setTimeout(() => proceedNextTurn(), 850);
@@ -1468,7 +2295,7 @@
         }
 
         /* ==========================================================
-           10. 🏆 勝利フィナーレ ＆ リセット操作
+           12. 🏆 勝利フィナーレ ＆ リセット操作
         ========================================================== */
         function showVictoryFinale(winnerSide) {
             state.busy = true;
@@ -1489,7 +2316,7 @@
                 subtext.textContent = '2P トレーナー ＆ ポケモンたちの みごとな しょうりだ！！';
             } else {
                 headline.textContent = '💪 コンピューターの かち！ おしい！！';
-                subtext.textContent = 'あとすこしだったね！ わざや チームを かえて リベンジしよう！！';
+                subtext.textContent = 'あとすこしだったね！ わざや ポケモンを かえて リベンジしよう！！';
             }
 
             document.getElementById('victoryTeamShowcase').innerHTML = winTeam.map(f => `
@@ -1508,12 +2335,13 @@
         function quitToSetup() {
             closeQuitConfirm();
             document.getElementById('victoryModal').classList.add('hidden');
+            document.getElementById('allMovesModal').classList.add('hidden');
             document.getElementById('setupOverlay').classList.remove('hidden');
             backToRuleStep();
         }
 
         /* ==========================================================
-           11. キャンバス演出（属性ビーム・着弾爆発・回復キラキラ・紙吹雪）
+           13. キャンバス演出（命中ビーム・外れ逸れビーム・回避風・爆発・紙吹雪）
         ========================================================== */
         const fxCanvas = document.getElementById('battleFxCanvas');
         const fxCtx = fxCanvas.getContext('2d');
@@ -1531,24 +2359,42 @@
         }
         window.addEventListener('resize', resizeBattleFxCanvas);
 
-        function launchBeamEffect(fromLeft, color, isUlt) {
+        function launchBeamEffect(fromLeft, color, isUlt, isMiss = false) {
             const w = fxCanvas.width;
             const h = fxCanvas.height;
             const sx = fromLeft ? w * 0.25 : w * 0.75;
-            const ex = fromLeft ? w * 0.75 : w * 0.25;
-            const cy = h * 0.48;
-            const count = isUlt ? 42 : 22;
+            const ex = fromLeft ? (isMiss ? w * 0.94 : w * 0.75) : (isMiss ? w * 0.06 : w * 0.25);
+            const sy = h * 0.48;
+            const ey = isMiss ? h * 0.14 : h * 0.48;
+            const count = isUlt ? 40 : 22;
 
             for (let i = 0; i < count; i++) {
                 fxParticles.push({
-                    x: sx + (Math.random() - 0.5) * 28,
-                    y: cy + (Math.random() - 0.5) * (isUlt ? 54 : 28),
-                    vx: ((ex - sx) / 18) * (0.8 + Math.random() * 0.45),
-                    vy: (Math.random() - 0.5) * (isUlt ? 4 : 2),
-                    r: (isUlt ? 12 : 7) + Math.random() * 10,
+                    x: sx + (Math.random() - 0.5) * 26,
+                    y: sy + (Math.random() - 0.5) * (isUlt ? 50 : 26),
+                    vx: ((ex - sx) / 18) * (0.85 + Math.random() * 0.4),
+                    vy: ((ey - sy) / 18) + (Math.random() - 0.5) * 2.5,
+                    r: (isUlt ? 11 : 7) + Math.random() * 9,
                     alpha: 1,
                     decay: 0.04,
                     color
+                });
+            }
+        }
+
+        function spawnDodgeWind(onLeft) {
+            const cx = fxCanvas.width * (onLeft ? 0.24 : 0.76);
+            const cy = fxCanvas.height * 0.48;
+            for (let i = 0; i < 20; i++) {
+                fxParticles.push({
+                    x: cx + (Math.random() - 0.5) * 70,
+                    y: cy + (Math.random() - 0.5) * 70,
+                    vx: (onLeft ? -1 : 1) * (3 + Math.random() * 6),
+                    vy: -1 - Math.random() * 3,
+                    r: 4 + Math.random() * 6,
+                    alpha: 0.9,
+                    decay: 0.045,
+                    color: i % 2 === 0 ? '#bae6fd' : '#ffffff'
                 });
             }
         }
@@ -1642,11 +2488,11 @@
             requestAnimationFrame(animateLoop);
         }
 
-        window.addEventListener('DOMContentLoaded', async () => {
+        window.addEventListener('DOMContentLoaded', () => {
+            initTypeDropdown();
             resizeBattleFxCanvas();
             renderRulesUI();
             animateLoop();
-            await loadManifest();
         });
     </script>
 </body>
